@@ -36,7 +36,7 @@ const financeTaskPatternTypes: TaskPatternTypeDefinition[] = [
     objectiveComponentType: 'RECONCILIATION',
     openEndedComponentType: 'WRITTEN_JUSTIFICATION',
     description:
-      'Classify each reconciling item as a bank-side or ledger-side adjustment, compute the adjusted cash balance, and justify the entries that need posting.',
+      'Bank reconciliation table: classify each reconciling item as a bank-side or ledger-side adjustment, compute the adjusted cash balance, and justify the entries that need posting.',
     interfaceType: InterfaceType.TABLE_VIEW_RESPONSE_PANEL,
     spec: reconciliationSpec,
     realities: { defaultDurationMinutes: 8 },
@@ -47,7 +47,7 @@ const financeTaskPatternTypes: TaskPatternTypeDefinition[] = [
     objectiveComponentType: 'JOURNAL_ENTRY',
     openEndedComponentType: 'WRITTEN_JUSTIFICATION',
     description:
-      'Post a journal entry for each clear-cut transaction, and justify in writing the treatment of one debatable transaction.',
+      'Transaction list: post a journal entry for each clear-cut transaction, and justify in writing the treatment of one debatable transaction.',
     interfaceType: InterfaceType.TABLE_VIEW_RESPONSE_PANEL,
     spec: journalEntrySpec,
     realities: { defaultDurationMinutes: 7 },
@@ -58,7 +58,7 @@ const financeTaskPatternTypes: TaskPatternTypeDefinition[] = [
     objectiveComponentType: 'NUMERIC_TABLE',
     openEndedComponentType: 'INTERPRETATION_ANALYSIS',
     description:
-      'Compute the variance and variance percentage for each budget line, then explain the drivers to a non-finance leader.',
+      'Budget table: compute the variance and variance percentage for each line, then explain the drivers to a non-finance leader.',
     interfaceType: InterfaceType.TABLE_VIEW_RESPONSE_PANEL,
     spec: varianceSpec,
     realities: { defaultDurationMinutes: 8 },
@@ -69,7 +69,7 @@ const financeTaskPatternTypes: TaskPatternTypeDefinition[] = [
     objectiveComponentType: 'NUMERIC_INPUT',
     openEndedComponentType: 'INTERPRETATION_ANALYSIS',
     description:
-      'Compute the revised operating result after a price, volume or one-off change, then explain its effect for the decision-maker.',
+      'Forecast table: compute the revised operating result after a price, volume or one-off change, then explain its effect for the decision-maker.',
     interfaceType: InterfaceType.TABLE_VIEW_RESPONSE_PANEL,
     spec: forecastSpec,
     realities: { defaultDurationMinutes: 8 },
@@ -80,7 +80,7 @@ const financeTaskPatternTypes: TaskPatternTypeDefinition[] = [
     objectiveComponentType: 'NUMERIC_TABLE',
     openEndedComponentType: 'INTERPRETATION_ANALYSIS',
     description:
-      'Compute gross and operating margins across periods from a chart and table, then flag what to raise with the CFO.',
+      'Statement chart and table: compute gross and operating margins across periods, then flag what to raise with the CFO.',
     interfaceType: InterfaceType.TABLE_VIEW_WITH_CHART,
     spec: statementAnalysisSpec,
     realities: { defaultDurationMinutes: 8 },
@@ -91,7 +91,7 @@ const financeTaskPatternTypes: TaskPatternTypeDefinition[] = [
     objectiveComponentType: 'NUMERIC_INPUT',
     openEndedComponentType: 'INTERPRETATION_ANALYSIS',
     description:
-      'Read a revenue trend from a line chart, compute the change across the whole period, and explain what is driving it.',
+      'Revenue line chart: compute the change across the whole period, and explain what is driving it.',
     interfaceType: InterfaceType.TABLE_VIEW_WITH_CHART,
     spec: lineTrendSpec,
     realities: { defaultDurationMinutes: 6 },
@@ -102,7 +102,7 @@ const financeTaskPatternTypes: TaskPatternTypeDefinition[] = [
     objectiveComponentType: 'NUMERIC_TABLE',
     openEndedComponentType: 'INTERPRETATION_ANALYSIS',
     description:
-      'Read revenue bars and units sold on a second axis, compute revenue per unit for each period, and explain the pricing or volume effect.',
+      'Revenue bars with units sold on a second axis: compute revenue per unit for each period, and explain the pricing or volume effect.',
     interfaceType: InterfaceType.TABLE_VIEW_WITH_CHART,
     spec: revenueUnitsComboSpec,
     realities: { defaultDurationMinutes: 8 },
@@ -113,7 +113,7 @@ const financeTaskPatternTypes: TaskPatternTypeDefinition[] = [
     objectiveComponentType: 'NUMERIC_INPUT',
     openEndedComponentType: 'INTERPRETATION_ANALYSIS',
     description:
-      'Read a budget-to-actual bridge, compute the variance the named drivers do not explain, and say what to investigate.',
+      'Budget-to-actual waterfall: compute the variance the named drivers do not explain, and say what to investigate.',
     interfaceType: InterfaceType.TABLE_VIEW_WITH_CHART,
     spec: varianceBridgeSpec,
     realities: { defaultDurationMinutes: 8 },
@@ -123,7 +123,7 @@ const financeTaskPatternTypes: TaskPatternTypeDefinition[] = [
     label: 'Stakeholder pushback response',
     openEndedComponentType: 'STAKEHOLDER_PUSHBACK_RESPONSE',
     description:
-      'Reply in writing to a stakeholder who challenges a finance decision, without quoting figures.',
+      'Written reply to a stakeholder who challenges a finance decision, without quoting figures.',
     interfaceType: InterfaceType.TEXT_AREA,
     realities: { defaultDurationMinutes: 6 },
   },

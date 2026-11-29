@@ -18,8 +18,8 @@ export function buildPlanTasksPrompt(
     : `CONSTRAINTS:
 1. Every task must have a UNIQUE taskType from the allowed list (no duplicates).
 2. Gear towards selecting taskTypes that are inline with the Job.
-2. Each candidateId must be unique ("cand-1", "cand-2", ...).
-3. Do not invent new task types.`;
+3. Each candidateId must be unique ("cand-1", "cand-2", ...).
+4. Do not invent new task types.`;
 
   return [
     `Plan exactly ${targetCount} realistic simulation tasks for this role.`,

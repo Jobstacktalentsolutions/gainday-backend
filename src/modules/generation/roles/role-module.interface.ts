@@ -72,6 +72,8 @@ export interface TaskPatternTypeDefinition {
   objectiveComponentType?: ObjectiveComponentType;
   openEndedComponentType?: OpenEndedComponentType;
   description: string;
+  /** The job signals that make this type a good pick, as a phrase completing "Choose it when ...". Shown to the planner. */
+  planningHint?: string;
   /** Declarative per task-pattern type, not chosen by the LLM. See InterfaceType in interface-type.ts. */
   interfaceType: InterfaceType;
   /** Optional render modes the model may select for this task pattern. */

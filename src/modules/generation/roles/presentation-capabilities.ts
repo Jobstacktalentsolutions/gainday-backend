@@ -40,15 +40,15 @@ export function answerControlList(interfaceType: InterfaceType, objectiveType?: 
 
 /** Presentation contracts shared across roles. Spec-backed tasks can still build their own data. */
 export const PRESENTATION_CAPABILITIES = {
-  [InterfaceType.TEXT_AREA]: { description: 'a written response field' },
-  [InterfaceType.RICH_TEXT_COMPOSER]: { description: 'a formatted written response field' },
+  [InterfaceType.TEXT_AREA]: { description: 'a plain written response field' },
+  [InterfaceType.RICH_TEXT_COMPOSER]: { description: 'a formatted written response editor supporting bold, headings, lists, links and tables' },
   [InterfaceType.TABLE_VIEW_RESPONSE_PANEL]: { description: 'a read-only data table and a written response field' },
-  [InterfaceType.CSV_DATA_PANEL]: { description: 'a read-only downloadable data table and a written response field' },
+  [InterfaceType.CSV_DATA_PANEL]: { description: 'a read-only data table that can be downloaded as CSV, and a written response field' },
   [InterfaceType.CASE_FILE_TEXT_AREA]: { description: 'read-only reference tabs and a written response field' },
-  [InterfaceType.CASE_FILE_RICH_TEXT_COMPOSER]: { description: 'read-only reference tabs and a formatted written response editor supporting headings, lists, links and tables' },
-  [InterfaceType.STAGED_CHAT]: { description: 'a staged conversation with reply fields and read-only reference tabs; no separate email or log editor' },
+  [InterfaceType.CASE_FILE_RICH_TEXT_COMPOSER]: { description: 'read-only reference tabs and a formatted written response editor supporting bold, headings, lists, links and tables' },
+  [InterfaceType.STAGED_CHAT]: { description: 'a live chat where the candidate replies turn by turn, with read-only reference tabs; no separate email or log editor' },
   [InterfaceType.TABLE_VIEW_WITH_CHART]: {
-    description: 'a read-only chart and table with a written response field',
+    description: 'a read-only chart with the exact figures in a table beneath it, and a written response field',
     inputSchema: chartDatasetSchema,
     guidance: 'Provide one dataset: each series has one number per category. For a waterfall use one series and one totals flag per category. Use empty totals for other charts. Include units in series names.',
     materialize: (value: unknown) => materializeChartPresentation(chartDatasetSchema.parse(value)),

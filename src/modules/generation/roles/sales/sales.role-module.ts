@@ -32,8 +32,7 @@ const salesTaskPatternTypes: TaskPatternTypeDefinition[] = [
     label: 'Cold outreach / prospecting email',
     openEndedComponentType: 'DRAFTED_COMMUNICATION',
     description:
-      'Candidate is given a target company/persona profile and product context, and writes a ' +
-      'cold outreach email pitching the product.',
+      'Cold email to a target persona that pitches the product from the profile and product context given.',
     interfaceType: InterfaceType.RICH_TEXT_COMPOSER,
     realities: { defaultDurationMinutes: 7 },
   },
@@ -42,8 +41,7 @@ const salesTaskPatternTypes: TaskPatternTypeDefinition[] = [
     label: 'Objection handling (written response)',
     openEndedComponentType: 'STAKEHOLDER_PUSHBACK_RESPONSE',
     description:
-      'A specific objection (price, competitor, timing, skepticism) is presented as a message ' +
-      'from a persona; candidate drafts a written reply.',
+      "Written reply to a prospect's specific objection (price, competitor, timing or skepticism).",
     interfaceType: InterfaceType.TEXT_AREA,
     realities: { defaultDurationMinutes: 6 },
   },
@@ -53,10 +51,7 @@ const salesTaskPatternTypes: TaskPatternTypeDefinition[] = [
     objectiveComponentType: 'CLASSIFICATION',
     openEndedComponentType: 'WRITTEN_JUSTIFICATION',
     description:
-      'A mock CRM lead list with deal stage, days since last contact and deal size columns is given. ' +
-      'The scenario states the ranking rule the candidate applies (e.g. stage order, then deal size), ' +
-      'which decides every placement. The candidate sorts the leads into priority buckets on the table ' +
-      'and justifies their highest-priority picks. Keep it to roughly 6-8 leads.',
+      'CRM lead table (stage, days since last contact, deal size) to sort into priority buckets by a ranking rule the scenario states, such as stage order then deal size, plus a justification of the top picks. Six to eight leads.',
     interfaceType: InterfaceType.TABLE_VIEW_RESPONSE_PANEL,
     realities: { defaultDurationMinutes: 8 },
   },
@@ -65,8 +60,7 @@ const salesTaskPatternTypes: TaskPatternTypeDefinition[] = [
     label: 'Closing / negotiation situational judgment',
     openEndedComponentType: 'WRITTEN_JUSTIFICATION',
     description:
-      'A hypothetical mid-negotiation situation (e.g. a late discount request, a prospect who ' +
-      'goes quiet) is described as narrative context; candidate describes how they would respond.',
+      'Mid-negotiation situation, such as a late discount request or a prospect gone quiet, where the candidate says how they would respond.',
     interfaceType: InterfaceType.TEXT_AREA,
     realities: { defaultDurationMinutes: 7 },
   },
@@ -75,8 +69,7 @@ const salesTaskPatternTypes: TaskPatternTypeDefinition[] = [
     label: 'Account planning / strategic prioritization',
     openEndedComponentType: 'INTERPRETATION_ANALYSIS',
     description:
-      'Candidate is given information about a named target account and asked to produce a plan: ' +
-      'stakeholders, approach sequencing, and strategy. Most senior/AE-oriented category.',
+      'Account plan for a named target account: stakeholders, sequencing of the approach and strategy. The most senior, AE-style task.',
     interfaceType: InterfaceType.RICH_TEXT_COMPOSER,
     realities: { defaultDurationMinutes: 10 },
   },
@@ -86,11 +79,7 @@ const salesTaskPatternTypes: TaskPatternTypeDefinition[] = [
     objectiveComponentType: 'PRIORITY_RANKING',
     openEndedComponentType: 'WRITTEN_JUSTIFICATION',
     description:
-      'Candidate receives several competing messages or requests (e.g. a morning inbox) and ranks ' +
-      'them from highest to lowest priority, then explains their top choice. The scenario must carry ' +
-      'enough signal for each item (deadlines, revenue at risk, stakeholder seniority) that some ' +
-      'orderings are clearly better than others; the ranked items are short names. The written ' +
-      'reasoning is what gets graded, not the order alone.',
+      "Morning inbox of competing requests to rank by priority, then explain the top choice. The scenario carries each item's signals (deadlines, revenue at risk, stakeholder seniority); the ranked items are short names.",
     interfaceType: InterfaceType.TEXT_AREA,
     realities: { defaultDurationMinutes: 7 },
   },

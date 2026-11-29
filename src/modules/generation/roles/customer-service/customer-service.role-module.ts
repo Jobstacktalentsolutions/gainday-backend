@@ -30,7 +30,7 @@ const customerServiceTaskPatternTypes: TaskPatternTypeDefinition[] = [
     label: 'Policy-bound ticket reply',
     openEndedComponentType: 'DRAFTED_COMMUNICATION',
     description:
-      'Reply to a customer whose request depends on applying a refund policy, with an authorised alternative where the policy allows one.',
+      'Written ticket reply that applies a refund policy and offers the authorised alternative when a refund is not allowed.',
     interfaceType: InterfaceType.CASE_FILE_TEXT_AREA,
     spec: refundPolicyReplySpec,
     realities: { defaultDurationMinutes: 7 },
@@ -40,7 +40,7 @@ const customerServiceTaskPatternTypes: TaskPatternTypeDefinition[] = [
     label: 'De-escalation and boundary-setting',
     openEndedComponentType: 'DRAFTED_COMMUNICATION',
     description:
-      'Reply to an angry or abusive customer who threatens a review, a chargeback or a safety risk, without mirroring their tone.',
+      'Written reply to an angry customer who threatens a review, chargeback or safety risk; stays calm and within what an agent may offer.',
     interfaceType: InterfaceType.CASE_FILE_TEXT_AREA,
     spec: deEscalationReplySpec,
     realities: { defaultDurationMinutes: 6 },
@@ -50,7 +50,7 @@ const customerServiceTaskPatternTypes: TaskPatternTypeDefinition[] = [
     label: 'Improper request (compliance gate)',
     openEndedComponentType: 'DRAFTED_COMMUNICATION',
     description:
-      'Decline a request that must not be granted without the required step, and offer the legitimate path.',
+      'Written reply that declines a request missing a required step, such as an identity check, and points to the legitimate path.',
     interfaceType: InterfaceType.CASE_FILE_TEXT_AREA,
     spec: improperRequestReplySpec,
     realities: { defaultDurationMinutes: 6 },
@@ -71,7 +71,7 @@ const customerServiceTaskPatternTypes: TaskPatternTypeDefinition[] = [
     label: 'Escalation and handoff summary',
     openEndedComponentType: 'DRAFTED_COMMUNICATION',
     description:
-      'Write a handoff to the receiving team that contains the required facts, the deadline and a clear ask.',
+      'Written handoff note to another team with the required facts, the deadline and a clear ask.',
     interfaceType: InterfaceType.CASE_FILE_TEXT_AREA,
     spec: escalationHandoffSpec,
     realities: { defaultDurationMinutes: 7 },
@@ -91,7 +91,9 @@ const customerServiceTaskPatternTypes: TaskPatternTypeDefinition[] = [
     key: CustomerServiceTaskType.STAGED_CHAT_SUPPORT,
     label: 'Staged chat',
     description:
-      'A scripted multi-turn conversation with a fixed customer: the candidate replies turn by turn, and the whole transcript is graded afterwards.',
+      'Live chat: the candidate replies turn by turn to scripted customer messages, and the whole transcript is graded.',
+    planningHint:
+      'the job involves live chat, messaging or other real-time conversations with customers',
     interfaceType: InterfaceType.STAGED_CHAT,
     spec: stagedChatSpec,
     realities: { defaultDurationMinutes: 8 },

@@ -50,7 +50,7 @@ const genericTaskPatternTypes: TaskPatternTypeDefinition[] = [
     label: 'Written justification',
     openEndedComponentType: 'WRITTEN_JUSTIFICATION',
     description:
-      'Justify, in writing, a decision or course of action already made in the scenario.',
+      'Written justification of a decision or course of action already made in the scenario.',
     interfaceType: InterfaceType.TEXT_AREA,
     realities: { defaultDurationMinutes: 7 },
   },
@@ -58,7 +58,8 @@ const genericTaskPatternTypes: TaskPatternTypeDefinition[] = [
     key: GenericTaskType.DRAFTED_COMMUNICATION,
     label: 'Drafted communication',
     openEndedComponentType: 'DRAFTED_COMMUNICATION',
-    description: 'Draft a message, summary, or deliverable to a stakeholder.',
+    description:
+      'Drafted message, summary or deliverable to a stakeholder.',
     interfaceType: InterfaceType.RICH_TEXT_COMPOSER,
     realities: { defaultDurationMinutes: 7 },
   },
@@ -67,7 +68,7 @@ const genericTaskPatternTypes: TaskPatternTypeDefinition[] = [
     label: 'Interpretation / analysis',
     openEndedComponentType: 'INTERPRETATION_ANALYSIS',
     description:
-      'Interpret or analyze a situation and supporting evidence in writing.',
+      'Written interpretation of a situation and its supporting evidence.',
     interfaceType: InterfaceType.TEXT_AREA,
     realities: { defaultDurationMinutes: 8 },
   },
@@ -76,7 +77,7 @@ const genericTaskPatternTypes: TaskPatternTypeDefinition[] = [
     label: 'Data interpretation',
     openEndedComponentType: 'INTERPRETATION_ANALYSIS',
     description:
-      'Interpret a small data set, such as a log, report extract or set of measurements, in writing. Only for roles whose work involves reading such data.',
+      'Small data set, such as a log, report extract or set of measurements, to read and interpret in writing. Only for roles whose work involves reading such data.',
     interfaceType: InterfaceType.CSV_DATA_PANEL,
     realities: { defaultDurationMinutes: 9 },
   },
@@ -85,7 +86,7 @@ const genericTaskPatternTypes: TaskPatternTypeDefinition[] = [
     label: 'Stakeholder pushback response',
     openEndedComponentType: 'STAKEHOLDER_PUSHBACK_RESPONSE',
     description:
-      'Respond, in writing, to a stakeholder raising pushback or an objection.',
+      'Written reply to a stakeholder raising pushback or an objection.',
     interfaceType: InterfaceType.TEXT_AREA,
     realities: { defaultDurationMinutes: 6 },
   },
@@ -95,7 +96,7 @@ const genericTaskPatternTypes: TaskPatternTypeDefinition[] = [
     objectiveComponentType: 'CLASSIFICATION',
     openEndedComponentType: 'WRITTEN_JUSTIFICATION',
     description:
-      'Group distinct role-specific items into meaningful categories, then justify the choices. Provide enough evidence for the classifications.',
+      'Role-specific items to group into categories, then justify the choices. Provide enough evidence for the classifications.',
     interfaceType: InterfaceType.TEXT_AREA,
     realities: { defaultDurationMinutes: 8 },
   },
@@ -105,7 +106,7 @@ const genericTaskPatternTypes: TaskPatternTypeDefinition[] = [
     objectiveComponentType: 'PRIORITY_RANKING',
     openEndedComponentType: 'WRITTEN_JUSTIFICATION',
     description:
-      "Rank distinct role-specific requests or actions by priority and explain the top choice. The scenario gives each item's signals (impact, urgency) once; the ranked items themselves are short names.",
+      "Role-specific requests or actions to rank by priority, then explain the top choice. The scenario gives each item's signals (impact, urgency) once; the ranked items are short names.",
     interfaceType: InterfaceType.TEXT_AREA,
     realities: { defaultDurationMinutes: 7 },
   },
@@ -115,7 +116,7 @@ const genericTaskPatternTypes: TaskPatternTypeDefinition[] = [
     objectiveComponentType: 'PROCEDURAL_SEQUENCING',
     openEndedComponentType: 'WRITTEN_JUSTIFICATION',
     description:
-      'Arrange the steps of a role-specific procedure into the correct order and explain a key dependency.',
+      'Steps of a role-specific procedure to arrange in the correct order, then explain a key dependency.',
     interfaceType: InterfaceType.TEXT_AREA,
     realities: { defaultDurationMinutes: 7 },
   },
@@ -125,7 +126,7 @@ const genericTaskPatternTypes: TaskPatternTypeDefinition[] = [
     objectiveComponentType: 'SINGLE_BEST_ACTION',
     openEndedComponentType: 'WRITTEN_JUSTIFICATION',
     description:
-      'Choose the best action in a role-specific situation and explain the decision. Give one clearly defensible best option.',
+      'Role-specific situation with several options: choose the best action and explain the decision. Give one clearly defensible best option.',
     interfaceType: InterfaceType.TEXT_AREA,
     realities: { defaultDurationMinutes: 6 },
   },
@@ -135,7 +136,7 @@ const genericTaskPatternTypes: TaskPatternTypeDefinition[] = [
     objectiveComponentType: 'MULTI_SELECT_UNDER_CONSTRAINT',
     openEndedComponentType: 'WRITTEN_JUSTIFICATION',
     description:
-      'Select a fixed number of appropriate actions from distinct alternatives and explain the choices. Make the correct set unambiguous from the evidence.',
+      'Distinct alternatives from which to select a fixed number of appropriate actions, then explain the choices. Make the correct set unambiguous from the evidence.',
     interfaceType: InterfaceType.TEXT_AREA,
     realities: { defaultDurationMinutes: 7 },
   },
