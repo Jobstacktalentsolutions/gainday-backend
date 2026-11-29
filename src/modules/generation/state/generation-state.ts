@@ -47,7 +47,7 @@ export const GenerationStateAnnotation = Annotation.Root({
   businessProblemRaw: Annotation<string | undefined>,
   /** The role the employer chose on the job form, e.g. "Finance" or "Finance > Private Equity". */
   declaredRole: Annotation<string | undefined>,
-  /** Seniority / skill level for the role: "Junior", "Mid level", "Senior level", or undefined. */
+  /** Seniority / skill level for the role: "Junior level", "Mid level", "Senior level", or undefined. */
   skillLevel: Annotation<string | undefined>,
 
   // Stage 3 output

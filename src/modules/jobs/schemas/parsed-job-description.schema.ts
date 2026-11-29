@@ -26,7 +26,7 @@ export const parsedJobDescriptionSchema = z.object({
     .enum(SKILL_LEVEL_VALUES)
     .nullable()
     .describe(
-      'Seniority level ONLY if the posting explicitly names one (e.g. "entry-level" or "graduate" for Entry level, "junior" for Junior, "mid-level" for Mid level, "senior", "lead" or "principal" for Senior level). Never infer it from conventional details',
+      'Seniority level ONLY if the posting explicitly names one (e.g. "entry-level" or "graduate" for Entry level, "junior" for Junior level,"mid-level" for Mid level, "senior", "lead" or "principal" for Senior level). Never infer it from conventional details',
     ),
   skillCategory: z
     .string()

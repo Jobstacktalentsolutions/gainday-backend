@@ -5,7 +5,7 @@
  * Sends prompts to the configured model, so it needs that provider's API key. It writes nothing to the
  * database; results go to tmp/seniority-eval (ignored by git).
  *
- * Run with: pnpm seniority:evaluate [level ...]   e.g. pnpm seniority:evaluate "Entry level" Junior
+ * Run with: pnpm seniority:evaluate [level ...]   e.g. pnpm seniority:evaluate "Entry level" "Junior level"
  */
 import * as dotenv from 'dotenv';
 dotenv.config();
@@ -71,7 +71,7 @@ const judgeSchema = z.object({
 
 const JUDGE_PROMPT = `You are shown one job-simulation task. Estimate the candidate it is written for, judging only from the task text.
 - Entry level: a recent graduate with no work experience. An average person could answer it.
-- Junior: up to about two years of experience; applies a clear rule or procedure.
+- Junior level: up to about two years of experience; applies a clear rule or procedure.
 - Mid level: about three to six years; works independently and weighs trade-offs.
 - Senior level: seven or more years; makes and defends decisions under ambiguity.
 Choose the level the task fits best.`;
@@ -230,7 +230,7 @@ function summarise(results: LevelResult[]): void {
     );
   }
   console.log(
-    `\nBlind judge: ${exact} of ${total} exact, ${within} of ${total} within one level. A clear separation has the judged-mean rising with the level (0 Entry, 1 Junior, 2 Mid, 3 Senior).`,
+    `\nBlind judge: ${exact} of ${total} exact, ${within} of ${total} within one level. A clear separation has the judged-mean rising with the level (0 Entry level, 1 Junior level, 2 Mid level, 3 Senior level).`,
   );
   const failed = results.reduce(
     (sum, r) => sum + r.tasks.filter((t) => t.error).length,

@@ -1,7 +1,7 @@
 /** The seniority levels a job can target. Task generation, the job parser and seeds all read this one list. */
 export const SKILL_LEVEL = {
   ENTRY: 'Entry level',
-  JUNIOR: 'Junior',
+  JUNIOR: 'Junior level',
   MID: 'Mid level',
   SENIOR: 'Senior level',
 } as const;
