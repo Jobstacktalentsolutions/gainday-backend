@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { BaseChatModel } from '@langchain/core/language_models/chat_models';
 import { z } from 'zod';
 import { HumanMessage, SystemMessage } from '@langchain/core/messages';
@@ -50,6 +51,26 @@ import {
 } from './prompts/task-generation.prompt';
 import { textLimitsForSeniority } from './task-text-rules';
 import { fitWordLimit, slotBudgetMinutes } from './utils/task-budget.util';
+
+/** Derives a spec task's content, and keeps the model's data in the log when a template rejects it. */
+function materializeLogged(
+  spec: TaskSpecTemplate,
+  data: unknown,
+  taskType: string,
+): ReturnType<TaskSpecTemplate['materialize']> {
+  try {
+    return spec.materialize(data);
+  } catch (error) {
+    if (error instanceof TaskSpecError) {
+      logger.warn(
+        `${taskType}: the template rejected the model's data (${error.message}): ${JSON.stringify(data).slice(0, 1500)}`,
+      );
+    }
+    throw error;
+  }
+}
+
+const logger = new Logger('GenerationPipeline:taskContent');
 
 export interface GenerateTaskContentParams {
   model: BaseChatModel;
@@ -470,7 +491,7 @@ async function generateSpecTaskContent(
     ),
   ]);
 
-  const derived = spec.materialize(result.data);
+  const derived = materializeLogged(spec, result.data, patternTypeDef.key);
   const businessProblemDerived =
     problem === null ? false : result.businessProblemDerived;
   const wordLimit = result.wordLimit ?? derived.interfacePayload.wordLimit;
@@ -487,7 +508,12 @@ async function generateSpecTaskContent(
       patternTypeDef.key === CustomerServiceTaskType.TICKET_TRIAGE
         ? 'Use the triage guideline to select an action for every ticket. Explain why you chose the first ticket and how you will handle the others.'
         : result.questionPrompt,
-    objectiveComponent: derived.objectiveComponent,
+    objectiveComponent: derived.objectiveComponent
+      ? (shuffleObjectiveOrder(
+          patternTypeDef.objectiveComponentType,
+          derived.objectiveComponent,
+        ) ?? undefined)
+      : undefined,
     openEndedComponent: result.openEndedComponent
       ? result.openEndedComponent
       : undefined,

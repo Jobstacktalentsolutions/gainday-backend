@@ -21,11 +21,16 @@ const dataSchema = z.object({
         answers: z
           .array(z.string())
           .length(3)
-          .describe('The answer this question would get under each cause, in the order of causes.'),
+          .describe(
+            'The answer this question would get under each cause, in the order of causes. A question that cannot narrow the cause gets the same answer under all three.',
+          ),
       }),
     )
     .min(5)
-    .max(6),
+    .max(6)
+    .describe(
+      'Exactly two questions narrow the cause. One question gets a different answer under the first cause and the same answer under the second and third. Another question gets a different answer under the second cause and the same answer under the first and third. Every other question gets the same answer under all three causes.',
+    ),
 });
 
 // Diagnostic questioning (customer service doc Section 2.4). A question is useful when its answer
@@ -61,7 +66,7 @@ export const diagnosticQuestionsSpec = defineTaskSpec(dataSchema, (data) => {
   }
   requireValid(
     separatingPairs.length === 1,
-    `exactly one pair of questions must separate the causes (found ${separatingPairs.length})`,
+    `exactly one pair of questions must separate the causes (found ${separatingPairs.length}). Give exactly two questions different answers under different causes, and every other question the same answer under all three causes`,
   );
   const [first, second] = separatingPairs[0];
 

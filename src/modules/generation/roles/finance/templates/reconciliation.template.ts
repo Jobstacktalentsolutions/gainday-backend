@@ -39,7 +39,7 @@ const dataSchema = z.object({
     .number()
     .positive()
     .describe(
-      'The true reconciled cash balance. The bank and ledger balances are derived from it.',
+      'The true reconciled cash balance. The bank and ledger balances are derived from it, so it is at least as large as the total of all the reconciling items, which keeps both derived balances positive.',
     ),
   items: z
     .array(
@@ -84,8 +84,8 @@ export const reconciliationSpec = defineTaskSpec(dataSchema, (data) => {
       totalOf('NSF_CHEQUE'),
     2,
   );
-  requireValid(bankBalance > 0, 'the bank balance would not be positive');
-  requireValid(ledgerBalance > 0, 'the cash ledger balance would not be positive');
+  requireValid(bankBalance > 0, `the bank balance would be ${bankBalance}; raise adjustedBalance or lower the reconciling items`);
+  requireValid(ledgerBalance > 0, `the cash ledger balance would be ${ledgerBalance}; raise adjustedBalance or lower the reconciling items`);
 
   const money = (value: number) => formatAmount(value, data.currency);
   return {

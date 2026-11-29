@@ -61,5 +61,18 @@ export function shuffleObjectiveOrder(
       correctOrder: correctOrder.map((oldIndex) => newIndexOf.get(oldIndex)),
     };
   }
+  if (type === INTERACTION.MULTI_SELECT_UNDER_CONSTRAINT) {
+    const options = component.options as unknown[];
+    const correct = component.correctOptionIndices as number[];
+    const permutation = shuffledPermutation(options.length);
+    const newIndexOf = new Map(
+      permutation.map((oldIndex, newIndex) => [oldIndex, newIndex]),
+    );
+    return {
+      ...component,
+      options: permutation.map((index) => options[index]),
+      correctOptionIndices: correct.map((oldIndex) => newIndexOf.get(oldIndex)),
+    };
+  }
   return component;
 }

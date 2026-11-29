@@ -15,10 +15,22 @@ const OBJECTIVE_CONTROLS: Record<ObjectiveComponentType, string> = {
   JOURNAL_ENTRY: 'enter journal lines using the supplied references and accounts',
 };
 
+function presentationDescription(interfaceType: InterfaceType): string {
+  const { description } = presentationCapability(interfaceType);
+  if (!description) throw new Error(`No presentation description for interface ${interfaceType}.`);
+  return description;
+}
+
 export function answerControls(interfaceType: InterfaceType, objectiveType?: ObjectiveComponentType): string {
-  const presentation = presentationCapability(interfaceType).description;
+  const presentation = presentationDescription(interfaceType);
   const structured = objectiveType ? `Structured answer: ${OBJECTIVE_CONTROLS[objectiveType]}.` : 'No structured answer control.';
   return `${presentation}. ${structured}`;
+}
+
+/** The same controls as a list of separate items, one per thing the candidate can use, for a reader that judges the task. */
+export function answerControlList(interfaceType: InterfaceType, objectiveType?: ObjectiveComponentType): string[] {
+  const presentation = presentationDescription(interfaceType);
+  return objectiveType ? [presentation, `structured answer control: ${OBJECTIVE_CONTROLS[objectiveType]}`] : [presentation];
 }
 
 /** Presentation contracts shared across roles. Spec-backed tasks can still build their own data. */

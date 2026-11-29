@@ -21,7 +21,7 @@ const EVIDENCE_RULE =
 
 /** What a question may ask for, given the answer controls the screen offers. */
 const CONTROL_FIT_RULE =
-  "The question asks only for what these controls capture. When a written field is listed, the written part of the question asks for the candidate's reasoning once, in one reply, and the platform supplies the controls' own instructions.";
+  "The question asks only for what these controls capture. When a written field is listed, the written part of the question asks for the candidate's reasoning once, in one reply, and the platform supplies the controls' own instructions. A placeholder, when there is one, invites only that written reply.";
 
 /** Shared by the generate, flexible, spec and modify prompts so they cannot drift. */
 const CANDIDATE_FACING_TEXT_RULES = `Candidate-facing fields (scenarioDescription, questionPrompt, interfacePayload):

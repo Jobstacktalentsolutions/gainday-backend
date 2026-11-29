@@ -11,12 +11,14 @@ const dataSchema = z.object({
     .array(
       z.object({
         label: z.string().describe('A named driver of the variance, unique within the task, e.g. "Price increase".'),
-        amount: z.number().describe('Signed effect on the result: positive raises it, negative lowers it.'),
+        amount: z.number().describe('Signed effect on the result: positive raises it, negative lowers it. Never zero.'),
       }),
     )
     .min(3)
     .max(5)
-    .describe('The drivers you can name. The candidate must account for the difference left after these.'),
+    .describe(
+      'The drivers you can name. Their total stays at least 1 away from the full variance (actual minus budget), so a difference is left for the candidate to account for.',
+    ),
 });
 
 // Variance bridge (finance doc Section 5, waterfall chart): budget, named drivers, then actual. The
@@ -27,13 +29,17 @@ export const varianceBridgeSpec = defineTaskSpec(dataSchema, (data) => {
     data.drivers.map((driver) => driver.label),
     'driver labels',
   );
+  const noEffect = data.drivers.find((driver) => driver.amount === 0);
   requireValid(
-    data.drivers.every((driver) => driver.amount !== 0),
-    'a driver has no effect',
+    !noEffect,
+    `driver "${noEffect?.label}" has no effect; give every driver a non-zero amount`,
   );
   const named = data.drivers.reduce((total, driver) => total + driver.amount, 0);
   const unexplained = roundTo(data.actual - data.budget - named, 2);
-  requireValid(Math.abs(unexplained) >= 1, 'the drivers already explain the whole variance');
+  requireValid(
+    Math.abs(unexplained) >= 1,
+    `the drivers total ${named}, which already explains the variance of ${roundTo(data.actual - data.budget, 2)}; change a driver so a difference of at least 1 is left`,
+  );
 
   const money = (value: number) => formatAmount(value, data.currency);
   const labels = ['Budget', ...data.drivers.map((driver) => driver.label), 'Actual'];

@@ -33,6 +33,21 @@ describe('shuffleObjectiveOrder', () => {
     }
   });
 
+  it('shuffles multi-select options and keeps the key on the same options', () => {
+    const options = ['a', 'b', 'c', 'd', 'e'];
+    const shuffled = shuffleObjectiveOrder(INTERACTION.MULTI_SELECT_UNDER_CONSTRAINT, {
+      options,
+      selectCount: 2,
+      correctOptionIndices: [0, 1],
+    });
+    expect(shuffled!.options).not.toEqual(options);
+    const correct = (shuffled!.correctOptionIndices as number[]).map(
+      (index) => (shuffled!.options as string[])[index],
+    );
+    expect([...correct].sort()).toEqual(['a', 'b']);
+    expect(shuffled!.selectCount).toBe(2);
+  });
+
   it('leaves other component types and empty components alone', () => {
     const single = { options: ['a', 'b'], correctOptionIndex: 0 };
     expect(shuffleObjectiveOrder(INTERACTION.SINGLE_BEST_ACTION, single)).toBe(

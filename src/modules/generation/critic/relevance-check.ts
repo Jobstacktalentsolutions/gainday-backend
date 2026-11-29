@@ -11,6 +11,7 @@ import { candidateObjectiveView } from '../../simulations/candidate-task.util';
 import { QuestionBankTaskContent } from '../../../db/schema/question-bank.schema';
 import { candidateReadingText } from '../utils/task-budget.util';
 import type { ObjectiveComponentType } from '../roles/role-module.interface';
+import { answerControlList } from '../roles/presentation-capabilities';
 
 /**
  * What the critic reads: only what the candidate sees. The grading guidance (openEndedComponent), the
@@ -27,6 +28,8 @@ function candidateVisibleContent(
     scenarioDescription: task.scenarioDescription,
     questionPrompt: task.questionPrompt,
     interfaceType: task.interfaceType,
+    // The platform renders these controls beside the task, including ones the payload does not list.
+    answerControls: answerControlList(task.interfaceType, objectiveType),
     interfacePayload,
     objectiveComponent:
       objectiveType && task.objectiveComponent

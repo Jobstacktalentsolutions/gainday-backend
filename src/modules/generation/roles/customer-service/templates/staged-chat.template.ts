@@ -39,7 +39,7 @@ const dataSchema = z.object({
         message: z
           .string()
           .describe(
-            'The customer message for this turn. Must not refer to what the agent said or wrote.',
+            'The customer message for this turn: one or two complete sentences that read the same whatever the agent replied, so it never refers to what the agent said or wrote.',
           ),
         typingDelayMs: z
           .number()
@@ -57,7 +57,8 @@ const dataSchema = z.object({
       }),
     )
     .min(3)
-    .max(4),
+    .max(4)
+    .describe('One entry per turn, in order, as many as turnCount, each with its own message.'),
   branches: z
     .array(
       z.object({

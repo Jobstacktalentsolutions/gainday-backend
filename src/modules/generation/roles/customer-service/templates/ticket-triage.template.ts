@@ -21,7 +21,10 @@ const dataSchema = z.object({
       }),
     )
     .min(3)
-    .max(5),
+    .max(5)
+    .describe(
+      `The tickets to triage. Make one ticket clearly first: score each as tier (VIP 3, Standard 2, Basic 1) × 10, plus impact (High 3, Medium 2, Low 1) × 10, plus ${URGENCY_WINDOW_HOURS} minus SLA hours left (never below 0), and give one ticket a strictly higher score than every other.`,
+    ),
 });
 
 // Ticket triage (customer service doc Section 2.6). The guideline is fixed in code and shown in full,
@@ -44,7 +47,7 @@ export const ticketTriageSpec = defineTaskSpec(dataSchema, (data) => {
     .sort((a, b) => b.score - a.score);
   requireValid(
     scored[0].score > scored[1].score,
-    'the first ticket to work must be unique',
+    `the first ticket to work must be unique, but ${scored[0].ticket.id} and ${scored[1].ticket.id} both score ${scored[0].score}; raise one ticket's tier, impact or urgency above the rest`,
   );
   const firstId = scored[0].ticket.id;
 
