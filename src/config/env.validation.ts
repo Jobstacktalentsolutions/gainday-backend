@@ -1,4 +1,5 @@
 import * as Joi from 'joi';
+import { AI_PROVIDERS } from './ai.config';
 
 /**
  * Validated once at bootstrap (wired into ConfigModule.forRoot in app.module.ts) so a missing or
@@ -57,7 +58,7 @@ export const envValidationSchema = Joi.object({
     then: Joi.required(),
   }),
 
-  AI_PROVIDER: Joi.string().valid('gemini', 'groq', 'fireworks'),
+  AI_PROVIDER: Joi.string().valid(...Object.values(AI_PROVIDERS)),
   // EMBEDDINGS always calls Gemini regardless of AI_PROVIDER (see ai.module.ts), so one of
   // these two is required no matter which provider generates text.
   GEMINI_API_KEY: Joi.string(),
@@ -67,9 +68,14 @@ export const envValidationSchema = Joi.object({
     then: Joi.required(),
   }),
   FIREWORKS_API_KEY: Joi.string().when('AI_PROVIDER', {
-    is: 'fireworks',
+    is: AI_PROVIDERS.fireworks,
     then: Joi.required(),
   }),
+  OPENROUTER_API_KEY: Joi.string().when('AI_PROVIDER', {
+    is: AI_PROVIDERS.openrouter,
+    then: Joi.required(),
+  }),
+  OPENROUTER_SITE_NAME: Joi.string(),
 
   ADMIN_EMAIL: Joi.string(),
   ADMIN_PASSWORD: Joi.string(),

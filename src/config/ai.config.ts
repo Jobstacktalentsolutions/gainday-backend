@@ -1,12 +1,21 @@
+export const AI_PROVIDERS = {
+  gemini: 'gemini',
+  groq: 'groq',
+  fireworks: 'fireworks',
+  openrouter: 'openrouter',
+} as const;
+
+export type AiProvider = (typeof AI_PROVIDERS)[keyof typeof AI_PROVIDERS];
+
 const FIREWORKS_MINIMAX_MODEL = 'accounts/fireworks/models/minimax-m3';
 
 export const aiConfig = {
-  // Configurable via AI_PROVIDER env variable ('gemini' | 'groq' | 'fireworks'), defaulting to
-  // 'gemini'. Neither Groq nor Fireworks has an embeddings API, so switching `provider` only
-  // changes which model answers GENERATION_MODEL/CRITIC_MODEL/TASK_GENERATION_MODEL/GRADING_MODEL
-  // — EMBEDDINGS always uses Gemini's embedding model regardless of this setting (see ai.module.ts).
-  provider: (process.env.AI_PROVIDER || 'gemini') as
-    'gemini' | 'groq' | 'fireworks',
+  // Configurable via AI_PROVIDER env variable ('gemini' | 'groq' | 'fireworks' | 'openrouter'),
+  // defaulting to 'gemini'. None of Groq, Fireworks or OpenRouter is used for embeddings, so
+  // switching `provider` only changes which model answers GENERATION_MODEL/CRITIC_MODEL/
+  // TASK_GENERATION_MODEL/GRADING_MODEL — EMBEDDINGS always uses Gemini's embedding model
+  // regardless of this setting (see ai.module.ts).
+  provider: (process.env.AI_PROVIDER || 'gemini') as AiProvider,
 
   gemini: {
     // Light Tier: High speed and lowest cost for straightforward text & extraction
@@ -46,6 +55,18 @@ export const aiConfig = {
     criticModel: FIREWORKS_MINIMAX_MODEL,
     taskGenerationModel: FIREWORKS_MINIMAX_MODEL,
     gradingModel: FIREWORKS_MINIMAX_MODEL,
+  },
+
+  // Reached via @langchain/openrouter's ChatOpenRouter. Model ids use OpenRouter's
+  // `<vendor>/<model>` format and are set here in code, not via env.
+  openrouter: {
+    generationModel: 'openai/gpt-oss-120b',
+    criticModel: 'openai/gpt-oss-120b',
+    taskGenerationModel: 'openai/gpt-oss-120b',
+    gradingModel: 'openai/gpt-oss-120b',
+    // Hosts OpenRouter tries first, in order. Fallbacks to other hosts stay on, so a request only
+    // leaves this host when it is unavailable. Names must match OpenRouter's host names.
+    providerOrder: ['Crusoe'],
   },
 
   generationTemperature: 0.9,

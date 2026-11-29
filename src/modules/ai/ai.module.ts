@@ -6,6 +6,8 @@ import {
 } from '@langchain/google-genai';
 import { ChatGroq } from '@langchain/groq';
 import { ChatOpenAI } from '@langchain/openai';
+import { ChatOpenRouter } from '@langchain/openrouter';
+import { AI_PROVIDERS } from '../../config/ai.config';
 import { BaseChatModel } from '@langchain/core/language_models/chat_models';
 import { Embeddings } from '@langchain/core/embeddings';
 import {
@@ -67,6 +69,19 @@ export function buildChatModel(
       timeout: 60_000,
       configuration: {
         baseURL: 'https://api.fireworks.ai/inference/v1',
+      },
+    });
+  }
+  if (provider === AI_PROVIDERS.openrouter) {
+    return new ChatOpenRouter({
+      apiKey: config.get<string>('ai.openrouter.apiKey'),
+      model: config.getOrThrow<string>(`ai.openrouter.${role}`),
+      temperature: config.get<number>(temperatureKey),
+      siteUrl: config.get<string>('ai.openrouter.siteUrl'),
+      siteName: config.get<string>('ai.openrouter.siteName'),
+      provider: {
+        order: config.getOrThrow<string[]>('ai.openrouter.providerOrder'),
+        allow_fallbacks: true,
       },
     });
   }
