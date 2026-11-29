@@ -466,6 +466,7 @@ async function generateSpecTaskContent(
     openEndedComponentSchema,
     Boolean(openEndedComponentSchema) &&
       patternTypeDef.interfaceType !== InterfaceType.STAGED_CHAT,
+    patternTypeDef.objectiveComponentType,
   );
   const structuredModel = withGeminiSafeStructuredOutput(model, schema);
 

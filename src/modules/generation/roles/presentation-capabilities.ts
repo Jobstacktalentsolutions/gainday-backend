@@ -15,6 +15,11 @@ const OBJECTIVE_CONTROLS: Record<ObjectiveComponentType, string> = {
   JOURNAL_ENTRY: 'enter journal lines using the supplied references and accounts',
 };
 
+/** What the candidate does with a structured answer control, e.g. "enter one number". */
+export function structuredAnswerControl(objectiveType: ObjectiveComponentType): string {
+  return OBJECTIVE_CONTROLS[objectiveType];
+}
+
 function presentationDescription(interfaceType: InterfaceType): string {
   const { description } = presentationCapability(interfaceType);
   if (!description) throw new Error(`No presentation description for interface ${interfaceType}.`);
