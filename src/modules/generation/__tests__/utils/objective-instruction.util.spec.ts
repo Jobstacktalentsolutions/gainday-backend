@@ -1,10 +1,10 @@
-import { INTERACTION } from '../roles/role-module.interface';
+import { INTERACTION } from '../../roles/role-module.interface';
 import {
   objectiveInstruction,
   withObjectiveInstruction,
   questionRepeatsItems,
   withoutObjectiveInstruction,
-} from './objective-instruction.util';
+} from '../../utils/objective-instruction.util';
 
 describe('objective instruction', () => {
   const type = INTERACTION.PROCEDURAL_SEQUENCING;

@@ -1,5 +1,5 @@
-import { INTERFACE_SCHEMAS, InterfaceType } from '../../interface-type';
-import { stagedChatSpec } from './staged-chat.template';
+import { INTERFACE_SCHEMAS, InterfaceType } from '../../../../roles/interface-type';
+import { stagedChatSpec } from '../../../../roles/customer-service/templates/staged-chat.template';
 
 const turn = (message: string) => ({
   message,

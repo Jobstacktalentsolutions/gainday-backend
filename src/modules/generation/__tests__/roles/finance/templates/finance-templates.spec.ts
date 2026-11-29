@@ -1,9 +1,9 @@
-import { TaskSpecError } from '../../role-module.interface';
-import { reconciliationSpec } from './reconciliation.template';
-import { journalEntrySpec, CASH_ACCOUNT, PPE_ACCOUNT, REPAIRS_ACCOUNT } from './journal-entry.template';
-import { varianceSpec } from './variance.template';
-import { forecastSpec } from './forecast.template';
-import { statementAnalysisSpec } from './statement-analysis.template';
+import { TaskSpecError } from '../../../../roles/role-module.interface';
+import { reconciliationSpec } from '../../../../roles/finance/templates/reconciliation.template';
+import { journalEntrySpec, CASH_ACCOUNT, PPE_ACCOUNT, REPAIRS_ACCOUNT } from '../../../../roles/finance/templates/journal-entry.template';
+import { varianceSpec } from '../../../../roles/finance/templates/variance.template';
+import { forecastSpec } from '../../../../roles/finance/templates/forecast.template';
+import { statementAnalysisSpec } from '../../../../roles/finance/templates/statement-analysis.template';
 
 describe('reconciliationSpec', () => {
   const data = {

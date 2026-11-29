@@ -1,6 +1,6 @@
-import { INTERACTION } from '../roles/role-module.interface';
-import { shuffleObjectiveOrder, withAnswerKey } from './objective-order.util';
-import { validateInteraction } from '../roles/interaction-validation';
+import { INTERACTION } from '../../roles/role-module.interface';
+import { shuffleObjectiveOrder, withAnswerKey } from '../../utils/objective-order.util';
+import { validateInteraction } from '../../roles/interaction-validation';
 
 describe('shuffleObjectiveOrder', () => {
   it('reorders ranking items, keeping every item, and never returns the original order', () => {

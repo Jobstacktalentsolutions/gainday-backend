@@ -1,7 +1,7 @@
-import { writtenResponseLimit, candidateReadingWords, slotBudgetMinutes, readingBudget, hasReferenceMaterial } from './task-budget.util';
-import { taskLengthProblems } from './task-length.util';
-import { QuestionBankTaskContent } from '../../../db/schema/question-bank.schema';
-import { InterfaceType } from '../roles/interface-type';
+import { writtenResponseLimit, candidateReadingWords, slotBudgetMinutes, readingBudget, hasReferenceMaterial } from '../../utils/task-budget.util';
+import { taskLengthProblems } from '../../utils/task-length.util';
+import { QuestionBankTaskContent } from '../../../../db/schema/question-bank.schema';
+import { InterfaceType } from '../../roles/interface-type';
 
 const words = (count: number) => Array(count).fill('word').join(' ');
 

@@ -1,6 +1,6 @@
-import { GenerationContext } from '../graph/generation-context';
-import { GenerationState } from '../state/generation-state';
-import { regenerationRouter, REGEN_ROUTE } from './regeneration-router';
+import { GenerationContext } from '../../graph/generation-context';
+import { GenerationState } from '../../state/generation-state';
+import { regenerationRouter, REGEN_ROUTE } from '../../nodes/regeneration-router';
 
 const ctx = { config: { maxCriticAttempts: 3 } } as unknown as GenerationContext;
 

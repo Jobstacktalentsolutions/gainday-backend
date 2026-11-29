@@ -1,9 +1,9 @@
-import { resolveSkillLevel } from './task-text-rules';
+import { resolveSkillLevel } from '../task-text-rules';
 import {
   getSeniorityGuidance,
   getSeniorityPlanningGuidance,
-} from './prompts/seniority.prompt';
-import { SKILL_LEVEL } from '../../common/skill-level';
+} from '../prompts/seniority.prompt';
+import { SKILL_LEVEL } from '../../../common/skill-level';
 
 describe('skill level', () => {
   it('treats a job with no level as mid level', () => {

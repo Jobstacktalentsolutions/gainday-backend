@@ -1,4 +1,4 @@
-import { languageMetrics } from './language-metrics';
+import { languageMetrics } from '../../evaluation/language-metrics';
 
 describe('languageMetrics', () => {
   const plain =

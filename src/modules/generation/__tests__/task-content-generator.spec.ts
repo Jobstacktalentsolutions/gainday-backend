@@ -1,4 +1,4 @@
-import { revisionClause } from './prompts/task-generation.prompt';
+import { revisionClause } from '../prompts/task-generation.prompt';
 
 describe('revisionClause', () => {
   it('is empty when there is no rejected attempt', () => {

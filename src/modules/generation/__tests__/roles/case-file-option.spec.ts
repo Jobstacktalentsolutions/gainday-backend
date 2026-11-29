@@ -1,9 +1,9 @@
-import { InterfaceType } from './interface-type';
-import { FinanceRoleModule, FinanceTaskType } from './finance/finance.role-module';
-import { SalesRoleModule, SalesTaskType } from './sales/sales.role-module';
-import { CustomerServiceRoleModule } from './customer-service/customer-service.role-module';
-import { RoleRegistry } from './role-registry';
-import { validateSimulationTasks } from '../../simulations/simulation-task.validator';
+import { InterfaceType } from '../../roles/interface-type';
+import { FinanceRoleModule, FinanceTaskType } from '../../roles/finance/finance.role-module';
+import { SalesRoleModule, SalesTaskType } from '../../roles/sales/sales.role-module';
+import { CustomerServiceRoleModule } from '../../roles/customer-service/customer-service.role-module';
+import { RoleRegistry } from '../../roles/role-registry';
+import { validateSimulationTasks } from '../../../simulations/simulation-task.validator';
 
 describe('case files in dedicated roles', () => {
   it('accepts a sales case-file task at the simulation save boundary', () => {

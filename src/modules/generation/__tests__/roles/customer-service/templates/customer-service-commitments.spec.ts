@@ -1,5 +1,5 @@
-import { refundPolicyReplySpec } from './refund-policy-reply.template';
-import { deEscalationReplySpec } from './de-escalation-reply.template';
+import { refundPolicyReplySpec } from '../../../../roles/customer-service/templates/refund-policy-reply.template';
+import { deEscalationReplySpec } from '../../../../roles/customer-service/templates/de-escalation-reply.template';
 
 const refundInput = {
   currency: 'USD',

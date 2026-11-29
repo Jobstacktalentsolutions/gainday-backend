@@ -1,3 +1,4 @@
+import { SENIORITY_JUDGE_PROMPT } from '../prompts/seniority-judge.prompt';
 /**
  * Compares generated tasks across seniority levels for one fixed job. For each level it sends the real
  * planner request, generates the same three task types with the real generator, measures the wording
@@ -69,12 +70,6 @@ const judgeSchema = z.object({
   reason: z.string(),
 });
 
-const JUDGE_PROMPT = `You are shown one job-simulation task. Estimate the candidate it is written for, judging only from the task text.
-- Entry level: a recent graduate with no work experience. An average person could answer it.
-- Junior level: up to about two years of experience; applies a clear rule or procedure.
-- Mid level: about three to six years; works independently and weighs trade-offs.
-- Senior level: seven or more years; makes and defends decisions under ambiguity.
-Choose the level the task fits best.`;
 
 type Source = 'controlled' | 'planned';
 
@@ -165,7 +160,7 @@ async function evaluateLevel(
       const task = await generateWithRetry(taskModel, level, brief);
       const text = describeTask(task);
       const verdict = await judge.invoke([
-        new SystemMessage(JUDGE_PROMPT),
+        new SystemMessage(SENIORITY_JUDGE_PROMPT),
         new HumanMessage(text),
       ]);
       tasks.push({

@@ -1,13 +1,13 @@
 import { BaseChatModel } from '@langchain/core/language_models/chat_models';
-import { generateTaskContent } from './task-content-generator';
+import { generateTaskContent } from '../task-content-generator';
 import {
   GenericRoleModule,
   GenericTaskType,
-} from './roles/generic/generic.role-module';
-import { InterfaceType } from './roles/interface-type';
-import { withGeminiSafeStructuredOutput } from '../ai/gemini-structured-output.util';
+} from '../roles/generic/generic.role-module';
+import { InterfaceType } from '../roles/interface-type';
+import { withGeminiSafeStructuredOutput } from '../../ai/gemini-structured-output.util';
 
-jest.mock('../ai/gemini-structured-output.util', () => ({
+jest.mock('../../ai/gemini-structured-output.util', () => ({
   withGeminiSafeStructuredOutput: jest.fn(),
 }));
 

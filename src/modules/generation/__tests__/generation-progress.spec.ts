@@ -1,5 +1,5 @@
-import { GenerationProgressTracker } from './generation-progress';
-import { GenerationState } from './state/generation-state';
+import { GenerationProgressTracker } from '../generation-progress';
+import { GenerationState } from '../state/generation-state';
 
 const passed = {
   currentCriticResult: { passed: true },

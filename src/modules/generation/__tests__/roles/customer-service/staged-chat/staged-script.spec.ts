@@ -1,5 +1,5 @@
-import { TaskSpecError } from '../../role-module.interface';
-import { validateStagedScript, type StagedChatServerData } from './staged-script';
+import { TaskSpecError } from '../../../../roles/role-module.interface';
+import { validateStagedScript, type StagedChatServerData } from '../../../../roles/customer-service/staged-chat/staged-script';
 
 function script(overrides: Partial<StagedChatServerData> = {}): StagedChatServerData {
   return {

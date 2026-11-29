@@ -1,4 +1,4 @@
-import { canonicalCategory, resolveCategory } from './category-routing';
+import { canonicalCategory, resolveCategory } from '../../roles/category-routing';
 
 describe('legacy role names', () => {
   it.each([

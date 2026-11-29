@@ -1,8 +1,8 @@
-import { INTERFACE_SCHEMAS, InterfaceType } from '../../interface-type';
-import { TaskSpecError } from '../../role-module.interface';
-import { lineTrendSpec } from './line-trend.template';
-import { revenueUnitsComboSpec } from './revenue-units-combo.template';
-import { varianceBridgeSpec } from './variance-bridge.template';
+import { INTERFACE_SCHEMAS, InterfaceType } from '../../../../roles/interface-type';
+import { TaskSpecError } from '../../../../roles/role-module.interface';
+import { lineTrendSpec } from '../../../../roles/finance/templates/line-trend.template';
+import { revenueUnitsComboSpec } from '../../../../roles/finance/templates/revenue-units-combo.template';
+import { varianceBridgeSpec } from '../../../../roles/finance/templates/variance-bridge.template';
 
 function validPayload(interfacePayload: Record<string, unknown>) {
   return INTERFACE_SCHEMAS[InterfaceType.TABLE_VIEW_WITH_CHART].safeParse({

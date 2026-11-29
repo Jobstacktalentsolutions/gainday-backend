@@ -1,4 +1,4 @@
-import { plannedSimulationSchema } from './task-candidate.schema';
+import { plannedSimulationSchema } from '../../schemas/task-candidate.schema';
 
 describe('plannedSimulationSchema', () => {
   const allowedKeys: [string, ...string[]] = [

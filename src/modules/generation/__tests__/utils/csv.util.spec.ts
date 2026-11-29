@@ -1,4 +1,4 @@
-import { CSV_MAX_ROWS, findCsvProblem, parseCsv } from './csv.util';
+import { CSV_MAX_ROWS, findCsvProblem, parseCsv } from '../../utils/csv.util';
 
 describe('parseCsv', () => {
   it('splits rows and fields', () => {

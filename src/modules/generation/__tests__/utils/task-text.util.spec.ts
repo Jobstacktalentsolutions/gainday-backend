@@ -1,5 +1,5 @@
-import { TaskSpecError } from '../roles/role-module.interface';
-import { requireTaskText } from './task-text.util';
+import { TaskSpecError } from '../../roles/role-module.interface';
+import { requireTaskText } from '../../utils/task-text.util';
 
 describe('requireTaskText', () => {
   const scenario =

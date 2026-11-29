@@ -1,4 +1,4 @@
-import { factTable } from './case-file';
+import { factTable } from '../../../roles/customer-service/case-file';
 
 describe('factTable', () => {
   it('renders label/value rows under the given headers', () => {

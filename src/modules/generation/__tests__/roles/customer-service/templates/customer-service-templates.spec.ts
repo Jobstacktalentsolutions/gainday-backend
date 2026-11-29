@@ -1,8 +1,8 @@
-import { TaskSpecError } from '../../role-module.interface';
-import { refundPolicyReplySpec } from './refund-policy-reply.template';
-import { diagnosticQuestionsSpec } from './diagnostic-questions.template';
-import { ticketTriageSpec } from './ticket-triage.template';
-import { escalationHandoffSpec } from './escalation-handoff.template';
+import { TaskSpecError } from '../../../../roles/role-module.interface';
+import { refundPolicyReplySpec } from '../../../../roles/customer-service/templates/refund-policy-reply.template';
+import { diagnosticQuestionsSpec } from '../../../../roles/customer-service/templates/diagnostic-questions.template';
+import { ticketTriageSpec } from '../../../../roles/customer-service/templates/ticket-triage.template';
+import { escalationHandoffSpec } from '../../../../roles/customer-service/templates/escalation-handoff.template';
 
 type Tab = { label: string; content: string };
 
