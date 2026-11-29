@@ -17,11 +17,13 @@ import { getSeniorityDataGuidance, getSeniorityGuidance } from './seniority.prom
 
 /** Shared by the generate, flexible, spec and modify prompts so they cannot drift. */
 const CANDIDATE_FACING_TEXT_RULES = `Candidate-facing fields (scenarioDescription, questionPrompt, interfacePayload):
-- scenarioDescription: strictly the situation, facts, and stimulus.
+- scenarioDescription: strictly the situation, facts, and stimulus, in at least two full sentences.
 - questionPrompt: the deliverable, as concisely as possible, in one or two lines.`;
 
 const MARKDOWN_RULES = `Free-text fields are GitHub-flavored Markdown. Use lists, bold or italics only to present the
 material itself (emails, line items, data), never HTML, and never to list what the answer should contain.`;
+
+const NEWLINE = String.fromCharCode(10);
 
 const TASK_SCOPE_RULE = `Keep the task to one focused piece of work. The structured answer and any written response should support the same objective. Do not add separate deliverables beyond what the task type requires.`;
 
@@ -48,24 +50,30 @@ The platform shows the items in objectiveComponent as a control the candidate wo
     : '';
 }
 
+/** The word-limit range for the level, so the model picks a value from it and never does the arithmetic. */
+function wordLimitRule(
+  seniority: string | null | undefined,
+  timeBudgetMinutes: number,
+  readingTotal: number,
+): string {
+  const min = writtenResponseLimit(timeBudgetMinutes, readingTotal, seniority).max;
+  const max = writtenResponseLimit(timeBudgetMinutes, 0, seniority).max;
+  return `For a written answer, set wordLimit.max between ${min} and ${max}, and wordLimit.min about 40% of max.`;
+}
+
 const TIMING_AND_LIMITS_RULE = (
-  questionWords: number,
+  seniority: string | null | undefined,
   timeBudgetMinutes: number = slotBudgetMinutes(),
   hasReference: boolean,
 ) => {
-  const budget = readingBudget(timeBudgetMinutes, questionWords, hasReference);
-  // The model picks a value in this range; the range follows from the budget, so it never does the arithmetic.
-  const written = {
-    min: writtenResponseLimit(timeBudgetMinutes, budget.total).max,
-    max: writtenResponseLimit(timeBudgetMinutes, 0).max,
-  };
+  const budget = readingBudget(timeBudgetMinutes, seniority, hasReference);
   const reference = hasReference
     ? `reference tabs, tables and options ${budget.reference}`
     : 'no reference material';
   return `Time and size:
 - The task budget is ${timeBudgetMinutes} minutes, reading included. Set expectedDurationMinutes to the time this task needs, at most ${timeBudgetMinutes}.
 - Words the candidate reads, at most ${budget.total}: scenario about ${budget.scenario}, question ${budget.question}, ${reference}.
-- For a written answer, set wordLimit.max between ${written.min} and ${written.max}, and wordLimit.min about 40% of max.
+- ${wordLimitRule(seniority, timeBudgetMinutes, budget.total)}
 - Ask for the deliverable in one or two lines. No numbered or multi-part lists.`;
 };
 
@@ -144,7 +152,7 @@ function timingFor(
   timeBudgetMinutes: number | undefined,
 ): string {
   return TIMING_AND_LIMITS_RULE(
-    textLimitsForSeniority(seniority).questionWords,
+    seniority,
     timeBudgetMinutes,
     hasReferenceMaterial(patternInterfaceTypes(pattern)),
   );
@@ -194,19 +202,34 @@ export function buildFlexibleDraftSystemPrompt(
   return `${buildTaskGenerationPromptBase(seniority)}\n\n${timingFor(pattern, seniority, timeBudgetMinutes)}\nDescribe the work and its evidence before selecting a presentation. Put supporting artifacts and data in referenceMaterial, and describe the required answer format and reference needs in presentationNeeds. Do not mention controls that have not been selected.${structuredAnswerRule(pattern.objectiveComponentType, 'questionPrompt and presentationNeeds')}${employerDirection(guidance)}${revisionClause(revisionNotes)}`;
 }
 
-/** System prompt for the flexible path's second call: choose the interface and fill only its payload. */
-export function buildFlexibleSelectionSystemPrompt(
+/** System prompt for the flexible path's second call: pick the one interface that fits the drafted task. */
+export function buildFlexibleInterfaceChoicePrompt(
   pattern: TaskPatternTypeDefinition,
   allowedInterfaces: InterfaceType[],
-  revisionNotes?: string[],
 ): string {
   const options = allowedInterfaces
     .map((type) => {
       const capability = presentationCapability(type);
       return `${type}: ${answerControls(type, pattern.objectiveComponentType)}${capability.guidance ? ` ${capability.guidance}` : ''}`;
     })
-    .join('\n');
-  return `Choose the interface that best supports the task's actual answer and reference needs. ${options}\nChoose by filling exactly one payload and setting every other payload to null. Set wordLimit for every written answer, matched to the task's depth and allotted time. Use null only for an objective-only task. Preserve all facts, evidence, and task requirements.${structuredAnswerRule(pattern.objectiveComponentType)} Put reference material in the chosen payload when it supports it, otherwise add it to the scenario. Set scenarioDescription and questionPrompt to null to keep the draft's, and rewrite one only when the chosen controls or the reference material require it. Do not ask for unavailable controls.${revisionClause(revisionNotes)}`;
+    .join(NEWLINE);
+  return `Choose the interface that best supports the task's answer format and reference needs, using presentationNeeds and referenceMaterial.${NEWLINE}${options}`;
+}
+
+/** System prompt for the flexible path's third call: fill the chosen interface's payload from the drafted task. */
+export function buildFlexiblePayloadPrompt(input: {
+  pattern: TaskPatternTypeDefinition;
+  interfaceType: InterfaceType;
+  seniority?: string | null;
+  timeBudgetMinutes?: number;
+  revisionNotes?: string[];
+}): string {
+  const { pattern, interfaceType, seniority, revisionNotes } = input;
+  const timeBudgetMinutes = input.timeBudgetMinutes ?? slotBudgetMinutes();
+  const capability = presentationCapability(interfaceType);
+  const budget = readingBudget(timeBudgetMinutes, seniority, hasReferenceMaterial([interfaceType]));
+  const size = `Size: the candidate reads at most ${budget.total} words in all, and this payload's reference tabs, tables and options at most ${budget.reference}. ${wordLimitRule(seniority, timeBudgetMinutes, budget.total)}`;
+  return `Fill the payload for the chosen interface "${interfaceType}". ${answerControls(interfaceType, pattern.objectiveComponentType)}${capability.guidance ? ` ${capability.guidance}` : ''}${NEWLINE}${size} Use a null wordLimit only for an objective-only task. Preserve all facts, evidence, and task requirements.${structuredAnswerRule(pattern.objectiveComponentType)} Put reference material in the payload when it supports it, otherwise add it to the scenario. Set scenarioDescription and questionPrompt to null to keep the draft's, and rewrite one only when the chosen controls or the reference material require it. Do not ask for unavailable controls.${revisionClause(revisionNotes)}`;
 }
 
 export interface SpecTaskPromptInput {
@@ -236,15 +259,15 @@ export interface ModifyTaskPromptInput {
   objectiveType?: ObjectiveComponentType;
   /** The existing task's own interface, which decides whether reference material is shown. */
   referenceInterfaceTypes: InterfaceType[];
-  questionWords: number;
+  seniority?: string | null;
 }
 
 /** System prompt for an edit of an existing task. The task's type and interface stay fixed. */
 export function buildModifyTaskSystemPrompt(
   input: ModifyTaskPromptInput,
 ): string {
-  const { interfaceType, objectiveType, referenceInterfaceTypes, questionWords } = input;
+  const { interfaceType, objectiveType, referenceInterfaceTypes, seniority } = input;
   const presentation = presentationCapability(interfaceType);
-  return `${TASK_MODIFICATION_PROMPT_BASE}\n\n${TIMING_AND_LIMITS_RULE(questionWords, undefined, hasReferenceMaterial(referenceInterfaceTypes))}\n\nAvailable controls: ${answerControls(interfaceType, objectiveType)} Require only actions these controls support, and do not describe the controls in the text.${structuredAnswerRule(objectiveType)}\n\nThis task's interfaceType is "${interfaceType}" — the interfacePayload you return must still match that render mode.` +
+  return `${TASK_MODIFICATION_PROMPT_BASE}\n\n${TIMING_AND_LIMITS_RULE(seniority, undefined, hasReferenceMaterial(referenceInterfaceTypes))}\n\nAvailable controls: ${answerControls(interfaceType, objectiveType)} Require only actions these controls support, and do not describe the controls in the text.${structuredAnswerRule(objectiveType)}\n\nThis task's interfaceType is "${interfaceType}" — the interfacePayload you return must still match that render mode.` +
     (presentation.guidance ? ` ${presentation.guidance}` : '');
 }

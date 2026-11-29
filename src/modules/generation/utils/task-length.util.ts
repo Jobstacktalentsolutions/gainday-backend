@@ -4,7 +4,6 @@ import {
   INTERACTION,
   ObjectiveComponentType,
 } from '../roles/role-module.interface';
-import { InterfaceType } from '../roles/interface-type';
 import { TASK_TEXT_LIMITS, textLimitsForSeniority } from '../task-text-rules';
 import {
   candidateContextText,
@@ -13,7 +12,6 @@ import {
   readingBreakdown,
   readingBudget,
   slotBudgetMinutes,
-  writtenResponseLimit,
 } from './task-budget.util';
 import { countWords } from '../../../utils/word-count.util';
 
@@ -101,7 +99,7 @@ export function taskLengthProblems(
   const readingWords = candidateReadingWords(task);
   const budget = readingBudget(
     budgetMinutes,
-    limits.questionWords,
+    seniority,
     hasReferenceMaterial([task.interfaceType]),
   );
   const read = readingBreakdown(task);
@@ -125,24 +123,6 @@ export function taskLengthProblems(
     problems.push(
       `The task is set at ${task.expectedDurationMinutes} minutes but each task has ${budgetMinutes}; shorten the work so it fits and set expectedDurationMinutes to at most ${budgetMinutes}.`,
     );
-  }
-  // A staged chat keeps its own per-reply limit, so only single written answers are checked here.
-  if (
-    task.openEndedComponent &&
-    task.interfaceType !== InterfaceType.STAGED_CHAT
-  ) {
-    const wordLimit = task.interfacePayload.wordLimit as
-      { max: number } | null | undefined;
-    const fits = writtenResponseLimit(budgetMinutes, readingWords).max;
-    if (!wordLimit) {
-      problems.push(
-        `The written answer needs a wordLimit; about ${fits} words fit in ${budgetMinutes} minutes after reading.`,
-      );
-    } else if (wordLimit.max > fits * BUDGET_TOLERANCE) {
-      problems.push(
-        `The word limit of ${wordLimit.max} cannot be written in ${budgetMinutes} minutes after reading ${readingWords} words; set the maximum to about ${fits} (or shorten the reading material).`,
-      );
-    }
   }
   if (objectiveType === INTERACTION.PRIORITY_RANKING) {
     const ranking = rankingItems.safeParse(task.objectiveComponent);

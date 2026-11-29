@@ -43,12 +43,12 @@ describe('flexible task generation', () => {
     };
     const outputs: unknown[] = [
       draft,
+      { interfaceType: InterfaceType.RICH_TEXT_COMPOSER },
       {
-        interfaceType: InterfaceType.RICH_TEXT_COMPOSER,
         scenarioDescription:
           'A teammate requests a review. The diff adds an unvalidated input.',
         questionPrompt: draft.questionPrompt,
-        payloads,
+        payload: payloads[InterfaceType.RICH_TEXT_COMPOSER],
       },
     ];
     const calls: unknown[] = [];
@@ -72,7 +72,7 @@ describe('flexible task generation', () => {
       taskType: GenericTaskType.DRAFTED_COMMUNICATION,
       briefDescription: 'Write a PR review.',
     });
-    expect(calls).toHaveLength(2);
+    expect(calls).toHaveLength(3);
     expect(JSON.stringify(calls[1])).toContain(draft.presentationNeeds);
     expect(JSON.stringify(calls[1])).toContain(draft.referenceMaterial);
     expect(result.interfaceType).toBe(InterfaceType.RICH_TEXT_COMPOSER);
@@ -80,41 +80,6 @@ describe('flexible task generation', () => {
       payloads[InterfaceType.RICH_TEXT_COMPOSER],
     );
     expect(result.scenarioDescription).toContain('unvalidated input');
-  });
-
-  it('rejects a selection without the selected interface payload', async () => {
-    const pattern = GenericRoleModule.allowedTaskPatternTypes.find(
-      (item) => item.key === String(GenericTaskType.DRAFTED_COMMUNICATION),
-    )!;
-    const outputs: unknown[] = [
-      draft,
-      {
-        interfaceType: InterfaceType.RICH_TEXT_COMPOSER,
-        scenarioDescription: draft.scenarioDescription,
-        questionPrompt: draft.questionPrompt,
-        payloads: Object.fromEntries(
-          pattern.allowedInterfaceTypes!.map((type) => [type, null]),
-        ),
-      },
-    ];
-    jest.mocked(withGeminiSafeStructuredOutput).mockImplementation(
-      (_model, schema) =>
-        ({
-          invoke: () => Promise.resolve(schema.parse(outputs.shift())),
-        }) as never,
-    );
-    await expect(
-      generateTaskContent({
-        model: {} as BaseChatModel,
-        roleModule: GenericRoleModule,
-        category: 'Engineering',
-        intent: 'Review code',
-        problem: null,
-        seniority: SENIORITY.MID,
-        taskType: GenericTaskType.DRAFTED_COMMUNICATION,
-        briefDescription: 'Write a PR review.',
-      }),
-    ).rejects.toThrow('No interface payload was filled in');
   });
 
   it('keeps the draft scenario and question when the selection leaves them null', async () => {
@@ -136,7 +101,12 @@ describe('flexible task generation', () => {
     };
     const outputs: unknown[] = [
       longDraft,
-      { scenarioDescription: null, questionPrompt: null, payloads },
+      { interfaceType: InterfaceType.RICH_TEXT_COMPOSER },
+      {
+        scenarioDescription: null,
+        questionPrompt: null,
+        payload: payloads[InterfaceType.RICH_TEXT_COMPOSER],
+      },
     ];
     jest.mocked(withGeminiSafeStructuredOutput).mockImplementation(
       (_model, schema) =>
@@ -173,11 +143,11 @@ describe('flexible task generation', () => {
     };
     const outputs: unknown[] = [
       draft,
+      { interfaceType: InterfaceType.RICH_TEXT_COMPOSER },
       {
-        interfaceType: InterfaceType.RICH_TEXT_COMPOSER,
         scenarioDescription: draft.scenarioDescription,
         questionPrompt: draft.questionPrompt,
-        payloads,
+        payload: payloads[InterfaceType.RICH_TEXT_COMPOSER],
       },
     ];
     jest.mocked(withGeminiSafeStructuredOutput).mockImplementation(
@@ -225,11 +195,11 @@ describe('flexible task generation', () => {
         openEndedComponent: { dataToInterpret: 'Compare error counts.' },
         referenceMaterial: 'Week one had 2 errors; week two had 5.',
       },
+      { interfaceType: InterfaceType.TABLE_VIEW_WITH_CHART },
       {
-        interfaceType: InterfaceType.TABLE_VIEW_WITH_CHART,
         scenarioDescription: 'Your team tracks how many errors the service logs each week, and the chart shows the last four weeks.',
         questionPrompt: 'Explain the change.',
-        payloads,
+        payload: payloads[InterfaceType.TABLE_VIEW_WITH_CHART],
       },
     ];
     jest.mocked(withGeminiSafeStructuredOutput).mockImplementation(

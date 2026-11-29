@@ -1,4 +1,3 @@
-import { Logger } from '@nestjs/common';
 import { BaseChatModel } from '@langchain/core/language_models/chat_models';
 import { z } from 'zod';
 import { HumanMessage, SystemMessage } from '@langchain/core/messages';
@@ -43,14 +42,14 @@ import {
 import { InterfaceType, withWrittenWordLimit } from './roles/interface-type';
 import {
   buildFlexibleDraftSystemPrompt,
-  buildFlexibleSelectionSystemPrompt,
+  buildFlexibleInterfaceChoicePrompt,
+  buildFlexiblePayloadPrompt,
   buildGenerateTaskSystemPrompt,
   buildModifyTaskSystemPrompt,
   buildSpecTaskSystemPrompt,
 } from './prompts/task-generation.prompt';
 import { textLimitsForSeniority } from './task-text-rules';
-
-const logger = new Logger('GenerationPipeline:taskContent');
+import { fitWordLimit, slotBudgetMinutes } from './utils/task-budget.util';
 
 export interface GenerateTaskContentParams {
   model: BaseChatModel;
@@ -75,6 +74,16 @@ export interface GenerateTaskContentParams {
  * exact same schema-building + prompting logic, just with different candidate/state sourcing.
  */
 export async function generateTaskContent(
+  params: GenerateTaskContentParams,
+): Promise<QuestionBankTaskContent> {
+  return fitWordLimit(
+    await generateUnfittedTaskContent(params),
+    params.timeBudgetMinutes ?? slotBudgetMinutes(),
+    params.seniority,
+  );
+}
+
+async function generateUnfittedTaskContent(
   params: GenerateTaskContentParams,
 ): Promise<QuestionBankTaskContent> {
   const {
@@ -276,16 +285,24 @@ async function generateFlexibleTaskContent(
     ),
   ]);
 
-  // A fixed object of nullable payloads avoids provider-specific discriminated unions. Validate
-  // the chosen payload against its own schema after structured output has been parsed.
-  const payloadSchemas: Record<string, z.ZodTypeAny> = {};
-  for (const type of allowedInterfaces)
-    payloadSchemas[type] = (
-      pattern.openEndedComponentType
-        ? withWrittenWordLimit(presentationCapability(type).inputSchema)
-        : presentationCapability(type).inputSchema
-    ).nullable();
-  // The draft already holds the scenario and question, so the selection only overrides them when the
+  // Two small calls: choosing the interface is a one-word answer, and the payload call then writes only the
+  // chosen interface's payload. One call that held every interface (side by side or as a union) was slow and
+  // produced degenerate text (ellipses, a word limit of 3) on gpt-oss-120b, measured on 29 Nov.
+  const choice = await withGeminiSafeStructuredOutput(
+    model,
+    z.object({ interfaceType: z.enum(allowedInterfaces) }),
+  ).invoke([
+    new SystemMessage(
+      buildFlexibleInterfaceChoicePrompt(pattern, allowedInterfaces),
+    ),
+    new HumanMessage(JSON.stringify({ category, intent, task: draft })),
+  ]);
+  const interfaceType = choice.interfaceType;
+  const presentation = presentationCapability(interfaceType);
+  const payloadSchema = pattern.openEndedComponentType
+    ? withWrittenWordLimit(presentation.inputSchema)
+    : presentation.inputSchema;
+  // The draft already holds the scenario and question, so this call only overrides them when the
   // chosen controls need different wording. Making them required made the model rewrite (or blank) them.
   const selectionSchema = z.object({
     scenarioDescription: z
@@ -302,45 +319,29 @@ async function generateFlexibleTaskContent(
           objectiveInstruction(pattern.objectiveComponentType),
         )}`,
       ),
-    payloads: z
-      .object(payloadSchemas)
-      .describe('Fill exactly one payload, the chosen interface. Every other payload is null.'),
+    payload: payloadSchema,
   });
   const selection = await withGeminiSafeStructuredOutput(
     model,
     selectionSchema,
   ).invoke([
     new SystemMessage(
-      buildFlexibleSelectionSystemPrompt(
+      buildFlexiblePayloadPrompt({
         pattern,
-        allowedInterfaces,
+        interfaceType,
+        seniority,
+        timeBudgetMinutes,
         revisionNotes,
-      ),
+      }),
     ),
     new HumanMessage(JSON.stringify({ category, intent, task: draft })),
   ]);
-  // The chosen interface is the one payload that was filled in, so the choice and the payload cannot disagree.
-  const filled = allowedInterfaces.filter(
-    (type) => selection.payloads[type] !== null,
-  );
-  if (filled.length !== 1) {
-    logger.warn(
-      `Interface selection filled ${filled.length} payloads (${filled.join(', ') || 'none'}): ${JSON.stringify(selection).slice(0, 1500)}`,
-    );
-    throw new TaskSpecError(
-      filled.length === 0
-        ? 'No interface payload was filled in. Fill exactly one payload and set the others to null.'
-        : `Several interface payloads were filled in (${filled.join(', ')}). Fill exactly one and set the others to null.`,
-    );
-  }
-  const interfaceType = filled[0];
-  const presentation = presentationCapability(interfaceType);
   const scenarioDescription =
     selection.scenarioDescription?.trim() || draft.scenarioDescription;
   const questionPrompt =
     selection.questionPrompt?.trim() || draft.questionPrompt;
   const parsedPayload: unknown = presentation.inputSchema.parse(
-    selection.payloads[interfaceType],
+    selection.payload,
   );
   requireTaskText(draft.title, scenarioDescription);
   const interfacePayload = presentation.materialize
@@ -640,7 +641,7 @@ export async function modifyTaskContent(
         interfaceType,
         objectiveType: patternTypeDef.objectiveComponentType,
         referenceInterfaceTypes: [existingTask.interfaceType],
-        questionWords: textLimitsForSeniority(seniority).questionWords,
+        seniority,
       }),
     ),
     new HumanMessage(

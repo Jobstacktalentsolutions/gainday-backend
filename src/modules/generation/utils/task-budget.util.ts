@@ -3,6 +3,8 @@ import { DEFAULT_SIMULATION_TIME_LIMIT_MINUTES } from '../../../db/schema/simula
 import { generationConfig } from '../../../config/ai.config';
 import { InterfaceType } from '../roles/interface-type';
 import { countWords } from '../../../utils/word-count.util';
+import { SENIORITY, Seniority } from '../../../common/seniority';
+import { resolveSeniority, textLimitsForSeniority } from '../task-text-rules';
 
 /**
  * A task's time is a budget. The model chooses the duration and the word limit, and the critic
@@ -10,21 +12,43 @@ import { countWords } from '../../../utils/word-count.util';
  */
 export const TASK_BUDGET = {
   readingWordsPerMinute: 200,
-  /** Sustained composing speed for a considered answer, not typing speed. */
-  writingWordsPerMinute: 30,
-  /** Minutes to understand the task and plan the answer. */
-  thinkingMinutes: 1,
-  /** Candidate-facing words a slot may hold per minute, so reading leaves time to answer. */
-  readingWordsPerBudgetMinute: 60,
   /** Share of the reading budget the scenario may use when there is no reference material. */
   scenarioShare: 0.5,
-  /** Words reserved for reference tabs, tables and data when the task has them. */
-  referenceWords: 180,
   minWordsRatio: 0.4,
   minMaxWords: 40,
   minMinWords: 20,
   roundingStep: 10,
 } as const;
+
+/**
+ * What a slot's time is spent on, by level. The level decides how much material the task shows, how long the
+ * candidate weighs it, and how fast and how much they write. These are starting values taken from what each
+ * level is asked to do (see the difficulty profiles in seniority.prompt.ts) and should be tuned on real results.
+ */
+interface SeniorityBudget {
+  /** Candidate-facing words a slot may hold per minute, so reading leaves time to answer. */
+  readingWordsPerBudgetMinute: number;
+  /** Words reserved for reference tabs, tables and data when the task has them. */
+  referenceWords: number;
+  /** Minutes to understand the task and plan the answer. */
+  thinkingMinutes: number;
+  /** Sustained composing speed for a considered answer, not typing speed. */
+  writingWordsPerMinute: number;
+  /** The longest written answer worth asking for at this level, however much time is left. */
+  maxWrittenWords: number;
+}
+
+const BUDGET_BY_SENIORITY: Record<Seniority, SeniorityBudget> = {
+  // A short everyday situation with three or four plain rows and a short written reply.
+  [SENIORITY.ENTRY]: { readingWordsPerBudgetMinute: 40, referenceWords: 80, thinkingMinutes: 1, writingWordsPerMinute: 25, maxWrittenWords: 100 },
+  [SENIORITY.JUNIOR]: { readingWordsPerBudgetMinute: 50, referenceWords: 140, thinkingMinutes: 1, writingWordsPerMinute: 28, maxWrittenWords: 140 },
+  [SENIORITY.MID]: { readingWordsPerBudgetMinute: 60, referenceWords: 180, thinkingMinutes: 1, writingWordsPerMinute: 30, maxWrittenWords: 180 },
+  // Combines several sources and writes denser, more considered answers.
+  [SENIORITY.SENIOR]: { readingWordsPerBudgetMinute: 70, referenceWords: 240, thinkingMinutes: 1, writingWordsPerMinute: 35, maxWrittenWords: 220 },
+};
+
+const budgetFor = (seniority?: string | null) =>
+  BUDGET_BY_SENIORITY[resolveSeniority(seniority)];
 
 /** Interfaces that show the candidate reference material beside the task. */
 const REFERENCE_INTERFACES: ReadonlySet<InterfaceType> = new Set([
@@ -58,8 +82,8 @@ export function slotBudgetMinutes(
   return Math.floor(DEFAULT_SIMULATION_TIME_LIMIT_MINUTES / selectedTaskCount);
 }
 
-export function readingWordsCeiling(budgetMinutes: number): number {
-  return budgetMinutes * TASK_BUDGET.readingWordsPerBudgetMinute;
+export function readingWordsCeiling(budgetMinutes: number, seniority?: string | null): number {
+  return budgetMinutes * budgetFor(seniority).readingWordsPerBudgetMinute;
 }
 
 /**
@@ -69,11 +93,12 @@ export function readingWordsCeiling(budgetMinutes: number): number {
  */
 export function readingBudget(
   budgetMinutes: number,
-  questionWords: number,
+  seniority: string | null | undefined,
   hasReference: boolean,
 ) {
-  const total = readingWordsCeiling(budgetMinutes);
-  const reference = hasReference ? TASK_BUDGET.referenceWords : 0;
+  const questionWords = textLimitsForSeniority(seniority).questionWords;
+  const total = readingWordsCeiling(budgetMinutes, seniority);
+  const reference = hasReference ? budgetFor(seniority).referenceWords : 0;
   const shareOfTotal =
     Math.round((total * TASK_BUDGET.scenarioShare) / TASK_BUDGET.roundingStep) *
     TASK_BUDGET.roundingStep;
@@ -135,18 +160,49 @@ function roundToStep(value: number): number {
 export function writtenResponseLimit(
   budgetMinutes: number,
   readingWords: number,
+  seniority?: string | null,
 ): { min: number; max: number } {
+  const level = budgetFor(seniority);
   const writingMinutes =
     budgetMinutes -
     readingWords / TASK_BUDGET.readingWordsPerMinute -
-    TASK_BUDGET.thinkingMinutes;
+    level.thinkingMinutes;
   const max = Math.max(
     TASK_BUDGET.minMaxWords,
-    roundToStep(writingMinutes * TASK_BUDGET.writingWordsPerMinute),
+    Math.min(
+      level.maxWrittenWords,
+      roundToStep(writingMinutes * level.writingWordsPerMinute),
+    ),
   );
   const min = Math.max(
     TASK_BUDGET.minMinWords,
     roundToStep(max * TASK_BUDGET.minWordsRatio),
   );
   return { min, max };
+}
+
+/**
+ * Sets the written answer's word limit to what fits the time left after reading. The model picks a value
+ * from the range its prompt gives; this keeps any value that fits and replaces one that is missing or too
+ * long, so the limit is always writable in the budget and never needs a regeneration. A staged chat keeps
+ * its own per-reply limit.
+ */
+export function fitWordLimit(
+  task: QuestionBankTaskContent,
+  budgetMinutes: number,
+  seniority?: string | null,
+): QuestionBankTaskContent {
+  if (!task.openEndedComponent || task.interfaceType === InterfaceType.STAGED_CHAT) {
+    return task;
+  }
+  const fits = writtenResponseLimit(budgetMinutes, candidateReadingWords(task), seniority);
+  const chosen = task.interfacePayload.wordLimit as
+    | { min: number; max: number }
+    | null
+    | undefined;
+  if (chosen && chosen.max <= fits.max) return task;
+  return {
+    ...task,
+    interfacePayload: { ...task.interfacePayload, wordLimit: fits },
+  };
 }

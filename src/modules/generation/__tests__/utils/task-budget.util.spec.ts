@@ -1,5 +1,5 @@
 import { SENIORITY } from '../../../../common/seniority';
-import { writtenResponseLimit, candidateReadingWords, slotBudgetMinutes, readingBudget, hasReferenceMaterial } from '../../utils/task-budget.util';
+import { writtenResponseLimit, candidateReadingWords, slotBudgetMinutes, readingBudget, hasReferenceMaterial, fitWordLimit } from '../../utils/task-budget.util';
 import { taskLengthProblems } from '../../utils/task-length.util';
 import { QuestionBankTaskContent } from '../../../../db/schema/question-bank.schema';
 import { InterfaceType } from '../../roles/interface-type';
@@ -28,11 +28,11 @@ describe('task budget', () => {
   });
 
   it('shrinks the written limit as reading grows', () => {
-    expect(writtenResponseLimit(7, 400).max).toBeLessThan(writtenResponseLimit(7, 200).max);
+    expect(writtenResponseLimit(7, 400, SENIORITY.MID).max).toBeLessThan(writtenResponseLimit(7, 200, SENIORITY.MID).max);
   });
 
   it('keeps a floor when reading uses the whole budget', () => {
-    expect(writtenResponseLimit(7, 2000)).toEqual({ min: 20, max: 40 });
+    expect(writtenResponseLimit(7, 2000, SENIORITY.MID)).toEqual({ min: 20, max: 40 });
   });
 
   it('counts table and tab text but not the placeholder, chart or word limit', () => {
@@ -63,17 +63,9 @@ describe('time budget problems', () => {
     expect(problems.join(' ')).toContain('12 minutes');
   });
 
-  it('flags a word limit the candidate cannot write in the time left', () => {
-    const problems = taskLengthProblems(withLimit({ min: 700, max: 1200 }), undefined, SENIORITY.MID, 7);
-    expect(problems.join(' ')).toContain('1200');
-  });
-
-  it('flags a written answer with no word limit', () => {
-    expect(taskLengthProblems(withLimit(null), undefined, SENIORITY.MID, 7).join(' ')).toContain('needs a wordLimit');
-  });
-
-  it('does not ask for a word limit when there is no written answer', () => {
-    expect(taskLengthProblems(task({ openEndedComponent: undefined, interfacePayload: { wordLimit: null } }), undefined, SENIORITY.MID, 7)).toEqual([]);
+  it('leaves the word limit to the generator, not the critic', () => {
+    expect(taskLengthProblems(withLimit({ min: 700, max: 1200 }), undefined, SENIORITY.MID, 7)).toEqual([]);
+    expect(taskLengthProblems(withLimit(null), undefined, SENIORITY.MID, 7)).toEqual([]);
   });
 
   it('tolerates a small reading overshoot but says which section to cut when it is large', () => {
@@ -86,9 +78,43 @@ describe('time budget problems', () => {
   });
 
   it('reserves a reference allowance only for tasks that show reference material', () => {
-    expect(readingBudget(7, 120, true)).toEqual({ total: 420, scenario: 120, question: 120, reference: 180 });
-    expect(readingBudget(7, 120, false)).toEqual({ total: 420, scenario: 210, question: 120, reference: 0 });
+    expect(readingBudget(7, SENIORITY.MID, true)).toEqual({ total: 420, scenario: 120, question: 120, reference: 180 });
+    expect(readingBudget(7, SENIORITY.MID, false)).toEqual({ total: 420, scenario: 210, question: 120, reference: 0 });
     expect(hasReferenceMaterial([InterfaceType.TEXT_AREA])).toBe(false);
     expect(hasReferenceMaterial([InterfaceType.TEXT_AREA, InterfaceType.CASE_FILE_TEXT_AREA])).toBe(true);
+  });
+});
+
+describe('budget by level', () => {
+  it('gives each level its own reading allowance, reference share and written range', () => {
+    const levels = [SENIORITY.ENTRY, SENIORITY.JUNIOR, SENIORITY.MID, SENIORITY.SENIOR];
+    const totals = levels.map((level) => readingBudget(7, level, true).total);
+    expect(totals).toEqual([...totals].sort((x, y) => x - y));
+    expect(new Set(totals).size).toBe(levels.length);
+    expect(writtenResponseLimit(7, 0, SENIORITY.ENTRY).max).toBeLessThan(writtenResponseLimit(7, 0, SENIORITY.SENIOR).max);
+  });
+
+  it('rejects a missing or unknown level instead of using a default', () => {
+    expect(() => readingBudget(7, null, true)).toThrow('No seniority level');
+    expect(() => writtenResponseLimit(7, 100, 'Staff')).toThrow('Unknown seniority');
+  });
+});
+
+describe('fitWordLimit', () => {
+  it('keeps a limit that fits', () => {
+    const fits = task();
+    expect(fitWordLimit(fits, 7, SENIORITY.MID)).toBe(fits);
+  });
+
+  it('replaces a limit that is too long, or missing, with one that fits the time left', () => {
+    const fitted = fitWordLimit(withLimit({ min: 700, max: 1200 }), 7, SENIORITY.MID);
+    const expected = writtenResponseLimit(7, candidateReadingWords(withLimit(null)), SENIORITY.MID);
+    expect(fitted.interfacePayload.wordLimit).toEqual(expected);
+    expect(fitWordLimit(withLimit(null), 7, SENIORITY.MID).interfacePayload.wordLimit).toEqual(expected);
+  });
+
+  it('leaves a task with no written answer alone', () => {
+    const objective = task({ openEndedComponent: undefined });
+    expect(fitWordLimit(objective, 7, SENIORITY.MID)).toBe(objective);
   });
 });
