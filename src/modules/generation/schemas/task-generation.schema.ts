@@ -15,6 +15,10 @@ export const questionPromptDescription = (controlInstruction = '') =>
       : 'The deliverable, as concisely as possible, in one or two lines.'
   } Never state word counts, limits, or length rules; the platform shows the word limit. No tips: approach advice, example tactics, or what a good answer does.`;
 
+/** The heading the candidate sees. The question carries the work, so the title only names the situation. */
+export const TASK_TITLE_DESCRIPTION =
+  'A neutral heading of at most 8 words that names the situation the candidate faces. The question states what to do.';
+
 export const taskGenerationSchema = (
   allowedTypeKeys: [string, ...string[]],
   interfacePayloadSchema: z.ZodTypeAny,
@@ -24,7 +28,7 @@ export const taskGenerationSchema = (
 ) => {
   return z.object({
     taskType: z.enum(allowedTypeKeys),
-    title: z.string(),
+    title: z.string().describe(TASK_TITLE_DESCRIPTION),
     expectedDurationMinutes: z
       .number()
       .int()

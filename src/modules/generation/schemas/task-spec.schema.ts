@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { wordLimitSchema, writtenWordLimitSchema } from '../roles/interface-type';
+import { TASK_TITLE_DESCRIPTION } from './task-generation.schema';
 
 /**
  * Structured-output schema for a spec-backed task (see TaskSpecTemplate). The model writes the
@@ -11,7 +12,7 @@ export const taskSpecSchema = (
   requireWordLimit = false,
 ) =>
   z.object({
-    title: z.string(),
+    title: z.string().describe(TASK_TITLE_DESCRIPTION),
     expectedDurationMinutes: z
       .number()
       .int()
