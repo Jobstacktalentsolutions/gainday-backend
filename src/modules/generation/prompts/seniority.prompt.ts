@@ -62,7 +62,7 @@ const DIFFICULTY_PROFILES: Record<Seniority, DifficultyProfile> = {
     strongAnswer: 'sound reasoning that names one trade-off.',
     data: 'a moderate number of lines or rows, including one that does not affect the answer.',
     language:
-      'field terms without defining the common ones; define only specialised ones. Show a realistic artefact with one irrelevant detail. A sentence may carry two related ideas. Ask for reasoning with one trade-off.',
+      'field terms without defining the common ones; define only specialised ones. A sentence may carry two related ideas. Ask for reasoning with one trade-off.',
     planning:
       'Prefer task types that diagnose or prioritise. Each briefDescription names the competing priorities or the detail to ignore.',
     replacementFocus:
