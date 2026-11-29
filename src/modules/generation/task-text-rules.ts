@@ -2,6 +2,8 @@ import { SENIORITY, Seniority } from '../../common/seniority';
 
 export const TASK_TEXT_LIMITS = {
   rankingLabelCharacters: 60,
+  /** Widest table a candidate reads on screen, for a table payload and for a CSV data panel. */
+  maxTableColumns: 6,
 } as const;
 /**
  * The employer always chooses the level, so a missing or unrecognised value is a data error and fails

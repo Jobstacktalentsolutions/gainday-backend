@@ -1,4 +1,5 @@
 import { CSV_MAX_ROWS, findCsvProblem, parseCsv } from '../../utils/csv.util';
+import { TASK_TEXT_LIMITS } from '../../task-text-rules';
 
 describe('parseCsv', () => {
   it('splits rows and fields', () => {
@@ -45,6 +46,13 @@ describe('findCsvProblem', () => {
 
   it('rejects a ragged row and says which', () => {
     expect(findCsvProblem('a,b\n1,2\n3')).toContain('row 3 has 1 fields');
+  });
+
+  it('accepts the widest allowed table and rejects one column more', () => {
+    const csvOfWidth = (width: number) =>
+      [Array.from({ length: width }, (_, i) => `c${i}`).join(','), Array.from({ length: width }, () => 'x').join(',')].join('\n');
+    expect(findCsvProblem(csvOfWidth(TASK_TEXT_LIMITS.maxTableColumns))).toBeNull();
+    expect(findCsvProblem(csvOfWidth(TASK_TEXT_LIMITS.maxTableColumns + 1))).toContain('columns');
   });
 
   it('rejects more data rows than the limit', () => {

@@ -1,3 +1,5 @@
+import { TASK_TEXT_LIMITS } from '../task-text-rules';
+
 /** Largest data set a CSV_DATA_PANEL task may carry: it is read on screen in a table, not analysed
  *  in a spreadsheet, so it has to stay short enough to read. Also stated to the generator. */
 export const CSV_MAX_ROWS = 25;
@@ -49,7 +51,7 @@ export function parseCsv(text: string): string[][] {
 }
 
 /** Why a CSV cannot be shown as a table, or null when it can: a header and at least one data row,
- *  at least two columns, every row as wide as the header, at most CSV_MAX_ROWS data rows. */
+ *  two to maxTableColumns columns, every row as wide as the header, at most CSV_MAX_ROWS data rows. */
 export function findCsvProblem(csv: string): string | null {
   const rows = parseCsv(csv);
   if (rows.length < 2) {
@@ -57,6 +59,9 @@ export function findCsvProblem(csv: string): string | null {
   }
   const width = rows[0].length;
   if (width < 2) return 'the CSV needs at least two columns';
+  if (width > TASK_TEXT_LIMITS.maxTableColumns) {
+    return `the CSV has ${width} columns; the limit is ${TASK_TEXT_LIMITS.maxTableColumns}`;
+  }
   if (rows[0].some((cell) => cell.trim() === '')) {
     return 'every column in the header row needs a name';
   }

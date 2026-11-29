@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { TASK_TEXT_LIMITS } from '../task-text-rules';
 
 /**
  * Interface-type taxonomy (doc Section 2.5) — tells the frontend how to render a task.
@@ -66,7 +67,7 @@ const textAreaSchema = z.object({
 const tableViewResponsePanelSchema = z.object({
   interfaceType: z.enum([InterfaceType.TABLE_VIEW_RESPONSE_PANEL]),
   table: z.object({
-    columns: z.array(z.string()).min(1),
+    columns: z.array(z.string()).min(1).max(TASK_TEXT_LIMITS.maxTableColumns),
     rows: z.array(z.array(z.string())).min(1),
   }),
   placeholder: z.string().nullable(),
@@ -83,7 +84,7 @@ const csvDataPanelSchema = z.object({
   csv: z
     .string()
     .describe(
-      'The data set as CSV: one header row naming every column, then data rows, comma-separated, with any field that contains a comma wrapped in double quotes. At most 25 data rows.',
+      `The data set as CSV: one header row naming every column, then data rows, comma-separated, with any field that contains a comma wrapped in double quotes. At most 25 data rows and ${TASK_TEXT_LIMITS.maxTableColumns} columns.`,
     ),
   placeholder: z.string().nullable(),
   wordLimit: wordLimitSchema,
@@ -126,7 +127,7 @@ const chartSchema = z.union([barOrLineChartSchema, comboChartSchema, waterfallCh
 const tableViewWithChartSchema = z.object({
   interfaceType: z.enum([InterfaceType.TABLE_VIEW_WITH_CHART]),
   table: z.object({
-    columns: z.array(z.string()).min(1),
+    columns: z.array(z.string()).min(1).max(TASK_TEXT_LIMITS.maxTableColumns),
     rows: z.array(z.array(z.string())).min(1),
   }),
   chart: chartSchema,
