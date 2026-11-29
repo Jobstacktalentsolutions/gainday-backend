@@ -565,7 +565,7 @@ export async function reviseTaskContent(
     problem,
     seniority,
     existingTask,
-    guidance: `Fix these problems and keep everything else. Where a section is over its limit, shorten that section to its target by removing repeated or unnecessary wording first; keep every fact the answer needs: ${revisionNotes.join(' ')}`,
+    guidance: `Fix these problems and keep everything else. When the problem is that the controls cannot capture something the question asks for, move that request into the written reply, asked once. Where a section is over its limit, shorten that section to its target by removing repeated or unnecessary wording first; keep every fact the answer needs: ${revisionNotes.join(' ')}`,
   });
 }
 

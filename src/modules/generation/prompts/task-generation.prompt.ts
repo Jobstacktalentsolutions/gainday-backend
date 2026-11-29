@@ -15,10 +15,19 @@ import {
 import { objectiveInstruction } from '../utils/objective-instruction.util';
 import { getSeniorityDataGuidance, getSeniorityGuidance } from './seniority.prompt';
 
+/** What the evidence is for. The answer (a ranking, choice or recommendation) is the candidate's to produce. */
+const EVIDENCE_RULE =
+  "Reference material is the evidence the candidate reasons from, stated as facts; the ranking, choice or recommendation is the candidate's to produce.";
+
+/** What a question may ask for, given the answer controls the screen offers. */
+const CONTROL_FIT_RULE =
+  "The question asks only for what these controls capture. When a written field is listed, the written part of the question asks for the candidate's reasoning once, in one reply, and the platform supplies the controls' own instructions.";
+
 /** Shared by the generate, flexible, spec and modify prompts so they cannot drift. */
 const CANDIDATE_FACING_TEXT_RULES = `Candidate-facing fields (scenarioDescription, questionPrompt, interfacePayload):
 - scenarioDescription: strictly the situation, facts, and stimulus, in at least two full sentences.
-- questionPrompt: the deliverable, as concisely as possible, in one or two lines.`;
+- questionPrompt: the deliverable, as concisely as possible, in one or two lines.
+- interfacePayload: ${EVIDENCE_RULE}`;
 
 const MARKDOWN_RULES = `Free-text fields are GitHub-flavored Markdown. Use lists, bold or italics only to present the
 material itself (emails, line items, data), never HTML, and never to list what the answer should contain.`;
@@ -187,7 +196,7 @@ export function buildGenerateTaskSystemPrompt(
       ? `\nKeep each ranking description within ${textLimitsForSeniority(seniority).rankingDescriptionCharacters} characters.`
       : '';
   return (
-    `${buildTaskGenerationPromptBase(seniority)}\n\n${timingFor(pattern, seniority, timeBudgetMinutes)}\nState the work once without repeating the scenario or interface instructions.${structuredAnswerRule(pattern.objectiveComponentType)}${rankingLimit}\n\nAvailable controls: ${answerControls(interfaceType, pattern.objectiveComponentType)} Require only actions these controls support, and do not describe the controls in the text.\n\nThis task's interfaceType is "${interfaceType}" — the ` +
+    `${buildTaskGenerationPromptBase(seniority)}\n\n${timingFor(pattern, seniority, timeBudgetMinutes)}\nState the work once without repeating the scenario or interface instructions.${structuredAnswerRule(pattern.objectiveComponentType)}${rankingLimit}\n\nAvailable controls: ${answerControls(interfaceType, pattern.objectiveComponentType)} ${CONTROL_FIT_RULE}\n\nThis task's interfaceType is "${interfaceType}" — the ` +
     `interfacePayload you generate must match that render mode.` +
     (presentation.guidance ? ` ${presentation.guidance}` : '') +
     `${guidanceClause}${revisionClause(revisionNotes)}`
@@ -229,7 +238,7 @@ export function buildFlexiblePayloadPrompt(input: {
   const capability = presentationCapability(interfaceType);
   const budget = readingBudget(timeBudgetMinutes, seniority, hasReferenceMaterial([interfaceType]));
   const size = `Size: the candidate reads at most ${budget.total} words in all, and this payload's reference tabs, tables and options at most ${budget.reference}. ${wordLimitRule(seniority, timeBudgetMinutes, budget.total)}`;
-  return `Fill the payload for the chosen interface "${interfaceType}". ${answerControls(interfaceType, pattern.objectiveComponentType)}${capability.guidance ? ` ${capability.guidance}` : ''}${NEWLINE}${size} Use a null wordLimit only for an objective-only task. Preserve all facts, evidence, and task requirements.${structuredAnswerRule(pattern.objectiveComponentType)} Put reference material in the payload when it supports it, otherwise add it to the scenario. Set scenarioDescription and questionPrompt to null to keep the draft's, and rewrite one only when the chosen controls or the reference material require it. Do not ask for unavailable controls.${revisionClause(revisionNotes)}`;
+  return `Fill the payload for the chosen interface "${interfaceType}". ${answerControls(interfaceType, pattern.objectiveComponentType)}${capability.guidance ? ` ${capability.guidance}` : ''}${NEWLINE}${CONTROL_FIT_RULE} ${EVIDENCE_RULE}${NEWLINE}${size} Use a null wordLimit only for an objective-only task. Preserve all facts, evidence, and task requirements.${structuredAnswerRule(pattern.objectiveComponentType)} Put reference material in the payload when it supports it, otherwise add it to the scenario. Set scenarioDescription and questionPrompt to null to keep the draft's, and rewrite one only when the chosen controls or the reference material require it. Do not ask for unavailable controls.${revisionClause(revisionNotes)}`;
 }
 
 export interface SpecTaskPromptInput {
@@ -251,7 +260,7 @@ export function buildSpecTaskSystemPrompt(input: SpecTaskPromptInput): string {
   const guidanceClause = guidance
     ? `\n\nThe employer's direction for this task: ${guidance}`
     : '';
-  return `${basePrompt}\n\n${timingFor(pattern, seniority, timeBudgetMinutes)}${isEdit ? '' : `\nState the work once without repeating the scenario or interface instructions.`}\n\nAvailable controls: ${answerControls(pattern.interfaceType, pattern.objectiveComponentType)} Require only actions these controls support, and do not describe the controls in the text.\n\nThis task's interfaceType is "${pattern.interfaceType}".${guidanceClause}${revisionClause(revisionNotes)}`;
+  return `${basePrompt}\n\n${timingFor(pattern, seniority, timeBudgetMinutes)}${isEdit ? '' : `\nState the work once without repeating the scenario or interface instructions.`}\n\nAvailable controls: ${answerControls(pattern.interfaceType, pattern.objectiveComponentType)} ${CONTROL_FIT_RULE}\n\nThis task's interfaceType is "${pattern.interfaceType}".${guidanceClause}${revisionClause(revisionNotes)}`;
 }
 
 export interface ModifyTaskPromptInput {
@@ -268,6 +277,6 @@ export function buildModifyTaskSystemPrompt(
 ): string {
   const { interfaceType, objectiveType, referenceInterfaceTypes, seniority } = input;
   const presentation = presentationCapability(interfaceType);
-  return `${TASK_MODIFICATION_PROMPT_BASE}\n\n${TIMING_AND_LIMITS_RULE(seniority, undefined, hasReferenceMaterial(referenceInterfaceTypes))}\n\nAvailable controls: ${answerControls(interfaceType, objectiveType)} Require only actions these controls support, and do not describe the controls in the text.${structuredAnswerRule(objectiveType)}\n\nThis task's interfaceType is "${interfaceType}" — the interfacePayload you return must still match that render mode.` +
+  return `${TASK_MODIFICATION_PROMPT_BASE}\n\n${TIMING_AND_LIMITS_RULE(seniority, undefined, hasReferenceMaterial(referenceInterfaceTypes))}\n\nAvailable controls: ${answerControls(interfaceType, objectiveType)} ${CONTROL_FIT_RULE}${structuredAnswerRule(objectiveType)}\n\nThis task's interfaceType is "${interfaceType}" — the interfacePayload you return must still match that render mode.` +
     (presentation.guidance ? ` ${presentation.guidance}` : '');
 }
