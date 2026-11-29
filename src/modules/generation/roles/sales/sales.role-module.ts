@@ -53,12 +53,10 @@ const salesTaskPatternTypes: TaskPatternTypeDefinition[] = [
     objectiveComponentType: 'CLASSIFICATION',
     openEndedComponentType: 'WRITTEN_JUSTIFICATION',
     description:
-      'A mock CRM lead list (deal stage, last contact, deal size, urgency signals) is given; ' +
-      'candidate sorts the leads into priority buckets on the table itself and justifies their ' +
-      'choices. The underlying data must make some placements clearly better than others — not ' +
-      'an ambiguous set where any bucketing is defensible (this is what keeps it from becoming ' +
-      'an excluded pure-ranking mechanic). Keep it to roughly 6-8 leads, and ask the candidate to ' +
-      'justify only their highest-priority picks so the answer fits a short written response.',
+      'A mock CRM lead list with deal stage, days since last contact and deal size columns is given. ' +
+      'The scenario states the ranking rule the candidate applies (e.g. stage order, then deal size), ' +
+      'which decides every placement. The candidate sorts the leads into priority buckets on the table ' +
+      'and justifies their highest-priority picks. Keep it to roughly 6-8 leads.',
     interfaceType: InterfaceType.TABLE_VIEW_RESPONSE_PANEL,
     realities: { defaultDurationMinutes: 8 },
   },
