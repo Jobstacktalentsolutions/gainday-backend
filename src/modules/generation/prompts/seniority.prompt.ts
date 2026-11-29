@@ -57,14 +57,14 @@ const DIFFICULTY_PROFILES: Record<Seniority, DifficultyProfile> = {
     label: 'MID LEVEL',
     asks: 'diagnose a problem or prioritise competing work from the evidence.',
     constraints:
-      'no more than 3 constraints in play, and one detail that does not matter. The candidate combines two sources of information.',
+      'no more than 3 constraints in play. The candidate combines two sources of information.',
     stakeholders: 'up to two, with different interests.',
     strongAnswer: 'sound reasoning that names one trade-off.',
-    data: 'a moderate number of lines or rows, including one that does not affect the answer.',
+    data: 'a moderate number of lines or rows.',
     language:
       'field terms without defining the common ones; define only specialised ones. A sentence may carry two related ideas. Ask for reasoning with one trade-off.',
     planning:
-      'Prefer task types that diagnose or prioritise. Each briefDescription names the competing priorities or the detail to ignore.',
+      'Prefer task types that diagnose or prioritise. Each briefDescription names the competing priorities.',
     replacementFocus:
       "Favour the job's subject matter, at the scope the level sets.",
   },
