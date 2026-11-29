@@ -5,6 +5,8 @@ import { SENIORITY } from '../../../../common/seniority';
 import { textLimitsForSeniority } from '../../task-text-rules';
 import { QuestionBankTaskContent } from '../../../../db/schema/question-bank.schema';
 
+const midLevel = SENIORITY.MID;
+
 const task: QuestionBankTaskContent = {
   taskType: 'GENERIC_PRIORITIZE_ITEMS',
   title: 'Prioritise',
@@ -20,10 +22,10 @@ const task: QuestionBankTaskContent = {
 
 describe('taskLengthProblems', () => {
   it('accepts concise candidate-facing material', () => {
-    expect(taskLengthProblems(task, INTERACTION.PRIORITY_RANKING)).toEqual([]);
+    expect(taskLengthProblems(task, INTERACTION.PRIORITY_RANKING, midLevel)).toEqual([]);
   });
   it('flags long questions and ranking descriptions without changing content', () => {
-    const limits = textLimitsForSeniority();
+    const limits = textLimitsForSeniority(midLevel);
     const longQuestion = Array(limits.questionWords + 1)
       .fill('word')
       .join(' ');
@@ -36,12 +38,12 @@ describe('taskLengthProblems', () => {
       },
     };
     expect(
-      taskLengthProblems(input, INTERACTION.PRIORITY_RANKING),
+      taskLengthProblems(input, INTERACTION.PRIORITY_RANKING, midLevel),
     ).toHaveLength(2);
     expect(input.objectiveComponent.items[0].description).toBe(longDescription);
   });
   it('names the field and the limit that is over', () => {
-    const limits = textLimitsForSeniority();
+    const limits = textLimitsForSeniority(midLevel);
     const input = {
       ...task,
       objectiveComponent: {
@@ -53,7 +55,7 @@ describe('taskLengthProblems', () => {
         ],
       },
     };
-    const [problem] = taskLengthProblems(input, INTERACTION.PRIORITY_RANKING);
+    const [problem] = taskLengthProblems(input, INTERACTION.PRIORITY_RANKING, midLevel);
     expect(problem).toContain('"Incident"');
     expect(problem).toContain(
       `the description is ${limits.rankingDescriptionCharacters + 7} characters (limit ${limits.rankingDescriptionCharacters})`,
@@ -73,7 +75,7 @@ describe('taskLengthProblems', () => {
         ],
       },
     };
-    expect(taskLengthProblems(slots, INTERACTION.PRIORITY_RANKING)).toEqual([
+    expect(taskLengthProblems(slots, INTERACTION.PRIORITY_RANKING, midLevel)).toEqual([
       expect.stringContaining('must name the items, not their position'),
       expect.stringContaining(
         'Ranking items must be the items the scenario names',
@@ -92,7 +94,7 @@ describe('taskLengthProblems', () => {
         ],
       },
     };
-    expect(taskLengthProblems(named, INTERACTION.PRIORITY_RANKING)).toEqual([]);
+    expect(taskLengthProblems(named, INTERACTION.PRIORITY_RANKING, midLevel)).toEqual([]);
   });
   it('flags labels that state a position instead of naming the item', () => {
     const positional = {
@@ -106,7 +108,7 @@ describe('taskLengthProblems', () => {
       },
     };
     expect(
-      taskLengthProblems(positional, INTERACTION.PRIORITY_RANKING),
+      taskLengthProblems(positional, INTERACTION.PRIORITY_RANKING, midLevel),
     ).toEqual([
       expect.stringContaining('must name the items, not their position'),
     ]);
@@ -122,12 +124,12 @@ describe('taskLengthProblems', () => {
         ],
       },
     };
-    expect(taskLengthProblems(generic, INTERACTION.PRIORITY_RANKING)).toEqual(
+    expect(taskLengthProblems(generic, INTERACTION.PRIORITY_RANKING, midLevel)).toEqual(
       [],
     );
   });
   it('does not treat other component types as rankings', () => {
-    expect(taskLengthProblems(task, INTERACTION.CLASSIFICATION)).toEqual([]);
+    expect(taskLengthProblems(task, INTERACTION.CLASSIFICATION, midLevel)).toEqual([]);
   });
   it('applies the appropriate limit to each seniority', () => {
     const input = {

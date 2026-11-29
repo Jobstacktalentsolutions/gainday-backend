@@ -6,6 +6,7 @@ import {
 } from '../roles/generic/generic.role-module';
 import { InterfaceType } from '../roles/interface-type';
 import { withGeminiSafeStructuredOutput } from '../../ai/gemini-structured-output.util';
+import { SENIORITY } from '../../../common/seniority';
 
 jest.mock('../../ai/gemini-structured-output.util', () => ({
   withGeminiSafeStructuredOutput: jest.fn(),
@@ -67,6 +68,7 @@ describe('flexible task generation', () => {
       category: 'Engineering',
       intent: 'Review code',
       problem: null,
+      seniority: SENIORITY.MID,
       taskType: GenericTaskType.DRAFTED_COMMUNICATION,
       briefDescription: 'Write a PR review.',
     });
@@ -108,6 +110,7 @@ describe('flexible task generation', () => {
         category: 'Engineering',
         intent: 'Review code',
         problem: null,
+        seniority: SENIORITY.MID,
         taskType: GenericTaskType.DRAFTED_COMMUNICATION,
         briefDescription: 'Write a PR review.',
       }),
@@ -148,6 +151,7 @@ describe('flexible task generation', () => {
         category: 'Engineering',
         intent: 'Review code',
         problem: null,
+        seniority: SENIORITY.MID,
         taskType: GenericTaskType.DRAFTED_COMMUNICATION,
         briefDescription: 'Write a PR review.',
       }),
@@ -198,6 +202,7 @@ describe('flexible task generation', () => {
       category: 'Engineering',
       intent: 'Interpret data',
       problem: null,
+      seniority: SENIORITY.MID,
       taskType: GenericTaskType.DATA_INTERPRETATION,
       briefDescription: 'Compare errors.',
     });

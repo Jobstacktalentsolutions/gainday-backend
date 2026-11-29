@@ -267,6 +267,27 @@
       "when": 1795385022586,
       "tag": "0037_easy_selene",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1795939815505,
+      "tag": "0038_chemical_blockbuster",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1795939822792,
+      "tag": "0039_copy_skill_level_to_seniority",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1795939856087,
+      "tag": "0040_late_unicorn",
+      "breakpoints": true
     }
   ]
 }

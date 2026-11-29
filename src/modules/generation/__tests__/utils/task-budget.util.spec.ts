@@ -1,3 +1,4 @@
+import { SENIORITY } from '../../../../common/seniority';
 import { writtenResponseLimit, candidateReadingWords, slotBudgetMinutes, readingBudget, hasReferenceMaterial } from '../../utils/task-budget.util';
 import { taskLengthProblems } from '../../utils/task-length.util';
 import { QuestionBankTaskContent } from '../../../../db/schema/question-bank.schema';
@@ -54,32 +55,32 @@ describe('task budget', () => {
 
 describe('time budget problems', () => {
   it('accepts a duration and word limit that fit the budget', () => {
-    expect(taskLengthProblems(task(), undefined, undefined, 7)).toEqual([]);
+    expect(taskLengthProblems(task(), undefined, SENIORITY.MID, 7)).toEqual([]);
   });
 
   it('flags a duration above the budget', () => {
-    const problems = taskLengthProblems(task({ expectedDurationMinutes: 12 }), undefined, undefined, 7);
+    const problems = taskLengthProblems(task({ expectedDurationMinutes: 12 }), undefined, SENIORITY.MID, 7);
     expect(problems.join(' ')).toContain('12 minutes');
   });
 
   it('flags a word limit the candidate cannot write in the time left', () => {
-    const problems = taskLengthProblems(withLimit({ min: 700, max: 1200 }), undefined, undefined, 7);
+    const problems = taskLengthProblems(withLimit({ min: 700, max: 1200 }), undefined, SENIORITY.MID, 7);
     expect(problems.join(' ')).toContain('1200');
   });
 
   it('flags a written answer with no word limit', () => {
-    expect(taskLengthProblems(withLimit(null), undefined, undefined, 7).join(' ')).toContain('needs a wordLimit');
+    expect(taskLengthProblems(withLimit(null), undefined, SENIORITY.MID, 7).join(' ')).toContain('needs a wordLimit');
   });
 
   it('does not ask for a word limit when there is no written answer', () => {
-    expect(taskLengthProblems(task({ openEndedComponent: undefined, interfacePayload: { wordLimit: null } }), undefined, undefined, 7)).toEqual([]);
+    expect(taskLengthProblems(task({ openEndedComponent: undefined, interfacePayload: { wordLimit: null } }), undefined, SENIORITY.MID, 7)).toEqual([]);
   });
 
   it('tolerates a small reading overshoot but says which section to cut when it is large', () => {
     const slightly = task({ scenarioDescription: words(300), questionPrompt: words(100) });
-    expect(taskLengthProblems(slightly, undefined, undefined, 7).join(' ')).not.toContain('must read');
+    expect(taskLengthProblems(slightly, undefined, SENIORITY.MID, 7).join(' ')).not.toContain('must read');
     const heavy = task({ scenarioDescription: words(420), questionPrompt: words(110) });
-    const message = taskLengthProblems(heavy, undefined, undefined, 7).join(' ');
+    const message = taskLengthProblems(heavy, undefined, SENIORITY.MID, 7).join(' ');
     expect(message).toContain('scenario 420 (limit 210)');
     expect(message).toContain('question 110');
   });
