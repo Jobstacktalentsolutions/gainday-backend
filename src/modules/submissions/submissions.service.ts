@@ -604,7 +604,7 @@ export class SubmissionsService {
         location: job.location,
         employmentType: job.employmentType,
         isRemoteFriendly: job.isRemoteFriendly,
-        skillLevel: job.skillLevel,
+        seniority: job.seniority,
         requiredSkills: job.requiredSkills,
         salaryRange: job.salaryRange,
         applicationDeadline: job.applicationDeadline?.toISOString() ?? null,

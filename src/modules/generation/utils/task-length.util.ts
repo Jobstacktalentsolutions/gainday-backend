@@ -93,11 +93,11 @@ function rankingItemProblems(
 export function taskLengthProblems(
   task: QuestionBankTaskContent,
   objectiveType?: ObjectiveComponentType,
-  skillLevel?: string | null,
+  seniority?: string | null,
   budgetMinutes: number = slotBudgetMinutes(),
 ): string[] {
   const problems: string[] = [];
-  const limits = textLimitsForSeniority(skillLevel);
+  const limits = textLimitsForSeniority(seniority);
   const readingWords = candidateReadingWords(task);
   const budget = readingBudget(
     budgetMinutes,

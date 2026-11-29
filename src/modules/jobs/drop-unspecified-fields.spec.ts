@@ -4,7 +4,6 @@ import type { ParsedJobDescription } from './schemas/parsed-job-description.sche
 const empty: ParsedJobDescription = {
   title: null,
   role: null,
-  skillLevel: null,
   skillCategory: null,
   location: null,
   employmentType: null,

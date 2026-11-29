@@ -6,7 +6,7 @@ import { getSeniorityCriticGuidance } from './seniority.prompt';
  */
 export const REQUIREMENT_VS_TIP_RULE = `Candidate-facing text should state the deliverable and any needed format, evidence, scope, or tone. Do not coach the candidate toward the answer by suggesting a strategy, preferred conclusion, or specific tactic, or by naming the factors, sources or points the answer should cover. Flag only clear answer-leading advice; when unsure, treat it as a requirement. Never state word counts or length rules — the platform UI handles those.`;
 
-export function buildCritiqueCheckPrompt(skillLevel?: string | null): string {
+export function buildCritiqueCheckPrompt(seniority?: string | null): string {
   return [
     'You are checking a generated job-simulation task.',
     '1. Relevance: the task fits the Category, Intent and seniority. Flag only clear mismatches.',
@@ -20,11 +20,11 @@ export function buildCritiqueCheckPrompt(skillLevel?: string | null): string {
 /** Relevance check for a role with no pre-built template: the task only has to connect to the domain. */
 export function buildGenericDomainRelevancePrompt(
   category: string,
-  skillLevel?: string | null,
+  seniority?: string | null,
 ): string {
   return (
     `This task is for domain "${category}", which has no pre-built template.\n\n` +
-    getSeniorityCriticGuidance(skillLevel) +
+    getSeniorityCriticGuidance(seniority) +
     `\n\nSet relevant=true when the task covers a situation people in "${category}" deal with, technical or not, including the customers and business events the work affects. Set relevant=false only if it has no such connection.`
   );
 }

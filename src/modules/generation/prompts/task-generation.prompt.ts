@@ -78,14 +78,14 @@ The previous attempt was rejected. Fix every one of these problems in this attem
 }
 
 export function buildTaskGenerationPromptBase(
-  skillLevel?: string | null,
+  seniority?: string | null,
 ): string {
   return [
     'Generate the full content for one job-simulation task,',
     "matching the given candidate's taskType. Produce a scenario and the task components appropriate",
     'to that taskType. Focus on one manageable piece of work that fits the target seniority.',
     '',
-    getSeniorityGuidance(skillLevel),
+    getSeniorityGuidance(seniority),
     '',
     TASK_SCOPE_RULE,
     '',
@@ -97,7 +97,7 @@ export function buildTaskGenerationPromptBase(
   ].join('\n');
 }
 
-export function buildSpecTaskPromptBase(skillLevel?: string | null): string {
+export function buildSpecTaskPromptBase(seniority?: string | null): string {
   return [
     'Generate one job-simulation task. Put every figure the candidate needs into',
     '`data` as raw inputs: the system derives every total, balance, variance, margin and answer from them,',
@@ -105,8 +105,8 @@ export function buildSpecTaskPromptBase(skillLevel?: string | null): string {
     'table shows every figure.',
     'Keep the scenario and question consistent with the supplied data and the case, policy and answer controls derived from it. Do not invent policy terms, transactions or requirements outside those inputs.',
     '',
-    getSeniorityGuidance(skillLevel),
-    `Data for this level: ${getSeniorityDataGuidance(skillLevel)}`,
+    getSeniorityGuidance(seniority),
+    `Data for this level: ${getSeniorityDataGuidance(seniority)}`,
     '',
     TASK_SCOPE_RULE,
     '',
@@ -140,11 +140,11 @@ ${MARKDOWN_RULES} Preserve existing markdown structure unless the change calls f
 
 function timingFor(
   pattern: TaskPatternTypeDefinition,
-  skillLevel: string | null | undefined,
+  seniority: string | null | undefined,
   timeBudgetMinutes: number | undefined,
 ): string {
   return TIMING_AND_LIMITS_RULE(
-    textLimitsForSeniority(skillLevel).questionWords,
+    textLimitsForSeniority(seniority).questionWords,
     timeBudgetMinutes,
     hasReferenceMaterial(patternInterfaceTypes(pattern)),
   );
@@ -158,7 +158,7 @@ export interface GenerateTaskPromptInput {
   pattern: TaskPatternTypeDefinition;
   /** The single interface the task renders in, chosen by the caller for a fixed-interface pattern. */
   interfaceType: InterfaceType;
-  skillLevel?: string | null;
+  seniority?: string | null;
   timeBudgetMinutes?: number;
   guidance?: string;
   revisionNotes?: string[];
@@ -168,7 +168,7 @@ export interface GenerateTaskPromptInput {
 export function buildGenerateTaskSystemPrompt(
   input: GenerateTaskPromptInput,
 ): string {
-  const { pattern, interfaceType, skillLevel, timeBudgetMinutes, guidance, revisionNotes } = input;
+  const { pattern, interfaceType, seniority, timeBudgetMinutes, guidance, revisionNotes } = input;
   const presentation = presentationCapability(interfaceType);
   const guidanceClause = guidance
     ? `\n\nThe employer has requested the following specific direction for this task — ` +
@@ -176,10 +176,10 @@ export function buildGenerateTaskSystemPrompt(
     : '';
   const rankingLimit =
     pattern.objectiveComponentType === INTERACTION.PRIORITY_RANKING
-      ? `\nKeep each ranking description within ${textLimitsForSeniority(skillLevel).rankingDescriptionCharacters} characters.`
+      ? `\nKeep each ranking description within ${textLimitsForSeniority(seniority).rankingDescriptionCharacters} characters.`
       : '';
   return (
-    `${buildTaskGenerationPromptBase(skillLevel)}\n\n${timingFor(pattern, skillLevel, timeBudgetMinutes)}\nState the work once without repeating the scenario or interface instructions.${structuredAnswerRule(pattern.objectiveComponentType)}${rankingLimit}\n\nAvailable controls: ${answerControls(interfaceType, pattern.objectiveComponentType)} Require only actions these controls support, and do not describe the controls in the text.\n\nThis task's interfaceType is "${interfaceType}" — the ` +
+    `${buildTaskGenerationPromptBase(seniority)}\n\n${timingFor(pattern, seniority, timeBudgetMinutes)}\nState the work once without repeating the scenario or interface instructions.${structuredAnswerRule(pattern.objectiveComponentType)}${rankingLimit}\n\nAvailable controls: ${answerControls(interfaceType, pattern.objectiveComponentType)} Require only actions these controls support, and do not describe the controls in the text.\n\nThis task's interfaceType is "${interfaceType}" — the ` +
     `interfacePayload you generate must match that render mode.` +
     (presentation.guidance ? ` ${presentation.guidance}` : '') +
     `${guidanceClause}${revisionClause(revisionNotes)}`
@@ -190,8 +190,8 @@ export function buildGenerateTaskSystemPrompt(
 export function buildFlexibleDraftSystemPrompt(
   input: Omit<GenerateTaskPromptInput, 'interfaceType'>,
 ): string {
-  const { pattern, skillLevel, timeBudgetMinutes, guidance, revisionNotes } = input;
-  return `${buildTaskGenerationPromptBase(skillLevel)}\n\n${timingFor(pattern, skillLevel, timeBudgetMinutes)}\nDescribe the work and its evidence before selecting a presentation. Put supporting artifacts and data in referenceMaterial, and describe the required answer format and reference needs in presentationNeeds. Do not mention controls that have not been selected.${structuredAnswerRule(pattern.objectiveComponentType, 'questionPrompt and presentationNeeds')}${employerDirection(guidance)}${revisionClause(revisionNotes)}`;
+  const { pattern, seniority, timeBudgetMinutes, guidance, revisionNotes } = input;
+  return `${buildTaskGenerationPromptBase(seniority)}\n\n${timingFor(pattern, seniority, timeBudgetMinutes)}\nDescribe the work and its evidence before selecting a presentation. Put supporting artifacts and data in referenceMaterial, and describe the required answer format and reference needs in presentationNeeds. Do not mention controls that have not been selected.${structuredAnswerRule(pattern.objectiveComponentType, 'questionPrompt and presentationNeeds')}${employerDirection(guidance)}${revisionClause(revisionNotes)}`;
 }
 
 /** System prompt for the flexible path's second call: choose the interface and fill only its payload. */
@@ -210,7 +210,7 @@ export function buildFlexibleSelectionSystemPrompt(
 
 export interface SpecTaskPromptInput {
   pattern: TaskPatternTypeDefinition;
-  skillLevel?: string | null;
+  seniority?: string | null;
   timeBudgetMinutes?: number;
   guidance?: string;
   revisionNotes?: string[];
@@ -220,14 +220,14 @@ export interface SpecTaskPromptInput {
 
 /** System prompt for spec-backed tasks: the model writes the text and raw inputs, the template derives the rest. */
 export function buildSpecTaskSystemPrompt(input: SpecTaskPromptInput): string {
-  const { pattern, skillLevel, timeBudgetMinutes, guidance, revisionNotes, isEdit } = input;
+  const { pattern, seniority, timeBudgetMinutes, guidance, revisionNotes, isEdit } = input;
   const basePrompt = isEdit
-    ? [SPEC_TASK_MODIFICATION_PROMPT_BASE, '', getSeniorityGuidance(skillLevel)].join('\n')
-    : buildSpecTaskPromptBase(skillLevel);
+    ? [SPEC_TASK_MODIFICATION_PROMPT_BASE, '', getSeniorityGuidance(seniority)].join('\n')
+    : buildSpecTaskPromptBase(seniority);
   const guidanceClause = guidance
     ? `\n\nThe employer's direction for this task: ${guidance}`
     : '';
-  return `${basePrompt}\n\n${timingFor(pattern, skillLevel, timeBudgetMinutes)}${isEdit ? '' : `\nState the work once without repeating the scenario or interface instructions.`}\n\nAvailable controls: ${answerControls(pattern.interfaceType, pattern.objectiveComponentType)} Require only actions these controls support, and do not describe the controls in the text.\n\nThis task's interfaceType is "${pattern.interfaceType}".${guidanceClause}${revisionClause(revisionNotes)}`;
+  return `${basePrompt}\n\n${timingFor(pattern, seniority, timeBudgetMinutes)}${isEdit ? '' : `\nState the work once without repeating the scenario or interface instructions.`}\n\nAvailable controls: ${answerControls(pattern.interfaceType, pattern.objectiveComponentType)} Require only actions these controls support, and do not describe the controls in the text.\n\nThis task's interfaceType is "${pattern.interfaceType}".${guidanceClause}${revisionClause(revisionNotes)}`;
 }
 
 export interface ModifyTaskPromptInput {

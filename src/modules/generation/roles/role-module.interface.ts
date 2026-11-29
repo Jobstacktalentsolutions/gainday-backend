@@ -90,7 +90,7 @@ export interface ExtractionResult {
   category: string;
   intent: string;
   problem: string | null;
-  skillLevel?: string | null;
+  seniority?: string | null;
 }
 
 export interface GeneratedTaskCandidate {

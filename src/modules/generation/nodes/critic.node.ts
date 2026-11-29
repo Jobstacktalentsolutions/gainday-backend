@@ -107,7 +107,7 @@ export function criticNode(ctx: GenerationContext) {
       ...taskLengthProblems(
         candidate.taskContent,
         patternDef?.objectiveComponentType,
-        state.skillLevel,
+        state.seniority,
         slotBudgetMinutes(ctx.config.selectedTaskCount),
       ),
       ...questionRepeatsItems(
@@ -123,7 +123,7 @@ export function criticNode(ctx: GenerationContext) {
         category: state.category,
         intent: state.intent,
         problem: state.problem,
-        skillLevel: state.skillLevel ?? null,
+        seniority: state.seniority ?? null,
       },
       patternDef?.objectiveComponentType,
     );
@@ -141,7 +141,7 @@ export function criticNode(ctx: GenerationContext) {
             category: state.category,
             intent: state.intent,
             problem: state.problem,
-            skillLevel: state.skillLevel ?? null,
+            seniority: state.seniority ?? null,
           },
           ctx.criticModel,
         );

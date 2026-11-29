@@ -18,10 +18,10 @@ import { HumanMessage, SystemMessage } from '@langchain/core/messages';
 import { ConfigService } from '@nestjs/config';
 import { aiConfig } from '../../../config/ai.config';
 import {
-  SKILL_LEVEL,
-  SKILL_LEVEL_VALUES,
-  SkillLevel,
-} from '../../../common/skill-level';
+  SENIORITY,
+  SENIORITY_VALUES,
+  Seniority,
+} from '../../../common/seniority';
 import { buildChatModel } from '../../ai/ai.module';
 import { withGeminiSafeStructuredOutput } from '../../ai/gemini-structured-output.util';
 import { GenericRoleModule } from '../roles/generic/generic.role-module';
@@ -58,7 +58,7 @@ const CASES = [
 ];
 
 const judgeSchema = z.object({
-  estimatedLevel: z.enum(SKILL_LEVEL_VALUES),
+  estimatedLevel: z.enum(SENIORITY_VALUES),
   technicalJargon: z
     .number()
     .int()
@@ -88,7 +88,7 @@ interface TaskResult extends Brief {
 }
 
 interface LevelResult {
-  level: SkillLevel;
+  level: Seniority;
   plan: { taskType: string; briefDescription: string }[];
   tasks: TaskResult[];
 }
@@ -102,7 +102,7 @@ function describeTask(task: QuestionBankTaskContent): string {
 /** The pipeline retries a draft the model could not complete, so the evaluation does too. */
 async function generateWithRetry(
   model: Model,
-  level: SkillLevel,
+  level: Seniority,
   brief: Brief,
   attempts = 2,
 ): Promise<QuestionBankTaskContent> {
@@ -113,7 +113,7 @@ async function generateWithRetry(
         model,
         roleModule: GenericRoleModule,
         ...JOB,
-        skillLevel: level,
+        seniority: level,
         taskType: brief.taskType,
         briefDescription: brief.briefDescription,
       });
@@ -125,7 +125,7 @@ async function generateWithRetry(
 }
 
 async function evaluateLevel(
-  level: SkillLevel,
+  level: Seniority,
   generationModel: Model,
   taskModel: Model,
   judgeModel: Model,
@@ -135,7 +135,7 @@ async function evaluateLevel(
     targetCount: 4,
     allowedTypes: GenericRoleModule.allowedTaskPatternTypes,
     ...JOB,
-    skillLevel: level,
+    seniority: level,
   });
   console.log(
     `[${level}] planned: ${planned.candidates.map((c) => c.taskType).join(', ')}`,
@@ -188,7 +188,7 @@ const mean = (values: number[]) =>
     ? 0
     : values.reduce((sum, value) => sum + value, 0) / values.length;
 
-const levelIndex = (level: SkillLevel) => SKILL_LEVEL_VALUES.indexOf(level);
+const levelIndex = (level: Seniority) => SENIORITY_VALUES.indexOf(level);
 
 function summarise(results: LevelResult[]): void {
   console.log(
@@ -240,12 +240,12 @@ function summarise(results: LevelResult[]): void {
 async function main(): Promise<void> {
   const requested = process.argv.slice(2);
   const levels = (
-    requested.length ? requested : Object.values(SKILL_LEVEL)
+    requested.length ? requested : Object.values(SENIORITY)
   ).map((value) => {
-    const level = Object.values(SKILL_LEVEL).find((known) => known === value);
+    const level = Object.values(SENIORITY).find((known) => known === value);
     if (!level)
       throw new Error(
-        `Unknown level "${value}". Use: ${Object.values(SKILL_LEVEL).join(', ')}`,
+        `Unknown level "${value}". Use: ${Object.values(SENIORITY).join(', ')}`,
       );
     return level;
   });

@@ -1,22 +1,22 @@
-import { resolveSkillLevel } from '../task-text-rules';
+import { resolveSeniority } from '../task-text-rules';
 import {
   getSeniorityGuidance,
   getSeniorityPlanningGuidance,
 } from '../prompts/seniority.prompt';
-import { SKILL_LEVEL } from '../../../common/skill-level';
+import { SENIORITY } from '../../../common/seniority';
 
-describe('skill level', () => {
-  it('treats a job with no level as mid level', () => {
-    expect(resolveSkillLevel(undefined)).toBe(SKILL_LEVEL.MID);
-    expect(resolveSkillLevel(null)).toBe(SKILL_LEVEL.MID);
+describe('seniority', () => {
+  it('refuses a job with no level instead of defaulting to mid level', () => {
+    expect(() => resolveSeniority(undefined)).toThrow('No seniority level is set');
+    expect(() => resolveSeniority(null)).toThrow('No seniority level is set');
   });
 
   it('rejects an unrecognised level instead of guessing', () => {
-    expect(() => resolveSkillLevel('Entry-level')).toThrow('Unknown skill level');
+    expect(() => resolveSeniority('Entry-level')).toThrow('Unknown seniority level');
   });
 
   it('gives each level its own generation and planning guidance', () => {
-    const levels = Object.values(SKILL_LEVEL);
+    const levels = Object.values(SENIORITY);
     expect(new Set(levels.map((level) => getSeniorityGuidance(level))).size).toBe(levels.length);
     expect(new Set(levels.map((level) => getSeniorityPlanningGuidance(level))).size).toBe(levels.length);
   });

@@ -1,5 +1,5 @@
-import { SKILL_LEVEL } from '../../../../common/skill-level';
-import { resolveSkillLevel } from '../../task-text-rules';
+import { SENIORITY } from '../../../../common/seniority';
+import { resolveSeniority } from '../../task-text-rules';
 import { buildGenericDomainRelevancePrompt } from '../../prompts/critic.prompt';
 import { HumanMessage, SystemMessage } from '@langchain/core/messages';
 import {
@@ -199,7 +199,7 @@ export const GenericRoleModule: RoleModule = {
     additionalRelevanceCheck: async (task, extraction, criticModel) => {
       // An Entry task is deliberately everyday, so a "generic filler" bar would reject it by design.
       // The main relevance check still applies.
-      if (resolveSkillLevel(extraction.skillLevel) === SKILL_LEVEL.ENTRY) {
+      if (resolveSeniority(extraction.seniority) === SENIORITY.ENTRY) {
         return null;
       }
       const model = withGeminiSafeStructuredOutput(
@@ -211,7 +211,7 @@ export const GenericRoleModule: RoleModule = {
         new SystemMessage(
           buildGenericDomainRelevancePrompt(
             extraction.category,
-            extraction.skillLevel,
+            extraction.seniority,
           ),
         ),
         new HumanMessage(JSON.stringify({ extraction, task })),

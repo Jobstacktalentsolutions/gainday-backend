@@ -55,7 +55,7 @@ export interface GenerateTaskContentParams {
   category: string;
   intent: string;
   problem: string | null;
-  skillLevel?: string | null;
+  seniority?: string | null;
   taskType: string;
   briefDescription: string;
   /** Employer-supplied direction for a single-task regeneration — takes priority over default
@@ -80,7 +80,7 @@ export async function generateTaskContent(
     category,
     intent,
     problem,
-    skillLevel,
+    seniority,
     taskType,
     briefDescription,
     guidance,
@@ -108,7 +108,7 @@ export async function generateTaskContent(
       category,
       intent,
       problem,
-      skillLevel,
+      seniority,
       briefDescription,
       guidance,
       revisionNotes,
@@ -149,7 +149,7 @@ export async function generateTaskContent(
       buildGenerateTaskSystemPrompt({
         pattern: patternTypeDef,
         interfaceType,
-        skillLevel,
+        seniority,
         timeBudgetMinutes,
         guidance,
         revisionNotes,
@@ -160,7 +160,7 @@ export async function generateTaskContent(
         category,
         intent,
         problem,
-        skillLevel: skillLevel ?? null,
+        seniority: seniority ?? null,
         candidate: {
           taskType,
           briefDescription,
@@ -227,7 +227,7 @@ async function generateFlexibleTaskContent(
     category,
     intent,
     problem,
-    skillLevel,
+    seniority,
     taskType,
     briefDescription,
     guidance,
@@ -256,7 +256,7 @@ async function generateFlexibleTaskContent(
     new SystemMessage(
       buildFlexibleDraftSystemPrompt({
         pattern,
-        skillLevel,
+        seniority,
         timeBudgetMinutes,
         guidance,
         revisionNotes,
@@ -267,7 +267,7 @@ async function generateFlexibleTaskContent(
         category,
         intent,
         problem,
-        skillLevel: skillLevel ?? null,
+        seniority: seniority ?? null,
         candidate: { taskType, briefDescription },
       }),
     ),
@@ -358,7 +358,7 @@ export interface ModifyTaskContentParams {
   category: string;
   intent: string;
   problem: string | null;
-  skillLevel?: string | null;
+  seniority?: string | null;
   existingTask: QuestionBankTaskContent;
   /** The employer's requested change — required for this path (see GenerationService.regenerateTask,
    *  which only calls this when both guidance AND an existing task are present). */
@@ -372,7 +372,7 @@ interface GenerateSpecTaskContentParams {
   category: string;
   intent: string;
   problem: string | null;
-  skillLevel?: string | null;
+  seniority?: string | null;
   briefDescription: string;
   guidance?: string;
   /** Set when editing an existing task: the model returns that task with the guidance applied. */
@@ -396,7 +396,7 @@ async function generateSpecTaskContent(
     category,
     intent,
     problem,
-    skillLevel,
+    seniority,
     briefDescription,
     guidance,
     existingTask,
@@ -420,7 +420,7 @@ async function generateSpecTaskContent(
     new SystemMessage(
       buildSpecTaskSystemPrompt({
         pattern: patternTypeDef,
-        skillLevel,
+        seniority,
         timeBudgetMinutes,
         guidance,
         revisionNotes,
@@ -477,7 +477,7 @@ export interface ReviseTaskContentParams {
   category: string;
   intent: string;
   problem: string | null;
-  skillLevel?: string | null;
+  seniority?: string | null;
   /** The rejected draft. The revision starts from it, so the rest of the task is kept. */
   existingTask: QuestionBankTaskContent;
   /** The critic's reasons for rejecting it, in its own words. */
@@ -498,7 +498,7 @@ export async function reviseTaskContent(
     category,
     intent,
     problem,
-    skillLevel,
+    seniority,
     existingTask,
     revisionNotes,
   } = params;
@@ -520,7 +520,7 @@ export async function reviseTaskContent(
       intent,
       problem,
       briefDescription: existingTask.title,
-      skillLevel,
+      seniority,
       existingTask,
       revisionNotes,
     });
@@ -531,7 +531,7 @@ export async function reviseTaskContent(
     category,
     intent,
     problem,
-    skillLevel,
+    seniority,
     existingTask,
     guidance: `Fix these problems and keep everything else. Where a section is over its limit, shorten that section to its target by removing repeated or unnecessary wording first; keep every fact the answer needs: ${revisionNotes.join(' ')}`,
   });
@@ -553,7 +553,7 @@ export async function modifyTaskContent(
     category,
     intent,
     problem,
-    skillLevel,
+    seniority,
     existingTask,
     guidance,
   } = params;
@@ -574,7 +574,7 @@ export async function modifyTaskContent(
       category,
       intent,
       problem,
-      skillLevel,
+      seniority,
       briefDescription: existingTask.title,
       guidance,
       existingTask,
@@ -609,7 +609,7 @@ export async function modifyTaskContent(
         interfaceType,
         objectiveType: patternTypeDef.objectiveComponentType,
         referenceInterfaceTypes: [existingTask.interfaceType],
-        questionWords: textLimitsForSeniority(skillLevel).questionWords,
+        questionWords: textLimitsForSeniority(seniority).questionWords,
       }),
     ),
     new HumanMessage(

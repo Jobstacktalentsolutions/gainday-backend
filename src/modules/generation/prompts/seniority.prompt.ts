@@ -1,5 +1,5 @@
-import { SKILL_LEVEL, SkillLevel } from '../../../common/skill-level';
-import { resolveSkillLevel } from '../task-text-rules';
+import { SENIORITY, Seniority } from '../../../common/seniority';
+import { resolveSeniority } from '../task-text-rules';
 
 /**
  * What makes a task harder or easier at each level. The planner, the generator and the spec-task
@@ -20,8 +20,8 @@ interface DifficultyProfile {
   replacementFocus: string;
 }
 
-const DIFFICULTY_PROFILES: Record<SkillLevel, DifficultyProfile> = {
-  [SKILL_LEVEL.ENTRY]: {
+const DIFFICULTY_PROFILES: Record<Seniority, DifficultyProfile> = {
+  [SENIORITY.ENTRY]: {
     label: 'ENTRY LEVEL (recent graduate, no job experience)',
     asks: 'use everyday common sense on a short situation about what a customer or the business sees, such as an order, a message or a refund. The candidate is not placed in the technical role, and no rule, procedure or job knowledge is needed; the facts given are enough.',
     constraints:
@@ -37,7 +37,7 @@ const DIFFICULTY_PROFILES: Record<SkillLevel, DifficultyProfile> = {
     replacementFocus:
       "Favour everyday situations from the job's field, with no tools or jargon.",
   },
-  [SKILL_LEVEL.JUNIOR]: {
+  [SENIORITY.JUNIOR]: {
     label: 'JUNIOR / ENTRY LEVEL',
     asks: 'apply a stated rule, policy or procedure to clear evidence.',
     constraints:
@@ -53,7 +53,7 @@ const DIFFICULTY_PROFILES: Record<SkillLevel, DifficultyProfile> = {
     replacementFocus:
       "Favour the job's subject matter, at the scope the level sets.",
   },
-  [SKILL_LEVEL.MID]: {
+  [SENIORITY.MID]: {
     label: 'MID LEVEL',
     asks: 'diagnose a problem or prioritise competing work from the evidence.',
     constraints:
@@ -68,7 +68,7 @@ const DIFFICULTY_PROFILES: Record<SkillLevel, DifficultyProfile> = {
     replacementFocus:
       "Favour the job's subject matter, at the scope the level sets.",
   },
-  [SKILL_LEVEL.SENIOR]: {
+  [SENIORITY.SENIOR]: {
     label: 'SENIOR / LEAD LEVEL',
     asks: 'make and defend a call between defensible options.',
     constraints:
@@ -85,8 +85,8 @@ const DIFFICULTY_PROFILES: Record<SkillLevel, DifficultyProfile> = {
   },
 };
 
-export function getSeniorityGuidance(skillLevel?: string | null): string {
-  const profile = DIFFICULTY_PROFILES[resolveSkillLevel(skillLevel)];
+export function getSeniorityGuidance(seniority?: string | null): string {
+  const profile = DIFFICULTY_PROFILES[resolveSeniority(seniority)];
   return [
     `Target seniority: ${profile.label}. Apply what fits the task type.`,
     `- The task asks the candidate to ${profile.asks}`,
@@ -103,9 +103,9 @@ export function getSeniorityGuidance(skillLevel?: string | null): string {
  * on. The rest of the profile shapes how a single task is written, so only the generator reads it.
  */
 export function getSeniorityPlanningGuidance(
-  skillLevel?: string | null,
+  seniority?: string | null,
 ): string {
-  const profile = DIFFICULTY_PROFILES[resolveSkillLevel(skillLevel)];
+  const profile = DIFFICULTY_PROFILES[resolveSeniority(seniority)];
   return [
     `Target seniority: ${profile.label}. A task at this level asks the candidate to ${profile.asks}`,
     profile.planning,
@@ -114,23 +114,23 @@ export function getSeniorityPlanningGuidance(
 
 /** How complex the supplied data should be for this level, for tasks whose figures the model supplies. */
 export function getSeniorityReplacementFocus(
-  skillLevel?: string | null,
+  seniority?: string | null,
 ): string {
-  return DIFFICULTY_PROFILES[resolveSkillLevel(skillLevel)].replacementFocus;
+  return DIFFICULTY_PROFILES[resolveSeniority(seniority)].replacementFocus;
 }
 
-export function getSeniorityDataGuidance(skillLevel?: string | null): string {
-  return DIFFICULTY_PROFILES[resolveSkillLevel(skillLevel)].data;
+export function getSeniorityDataGuidance(seniority?: string | null): string {
+  return DIFFICULTY_PROFILES[resolveSeniority(seniority)].data;
 }
 
 /** One light line per level for the critic. It checks fit, not difficulty, so it stays lenient. */
-const CRITIC_GUIDANCE: Record<SkillLevel, string> = {
-  [SKILL_LEVEL.ENTRY]: 'Entry level: everyday tasks are fine.',
-  [SKILL_LEVEL.JUNIOR]: 'Junior level: foundational tasks are fine.',
-  [SKILL_LEVEL.MID]: 'Mid level: independent problem-solving is fine.',
-  [SKILL_LEVEL.SENIOR]: 'Senior level: judgment-based tasks are fine.',
+const CRITIC_GUIDANCE: Record<Seniority, string> = {
+  [SENIORITY.ENTRY]: 'Entry level: everyday tasks are fine.',
+  [SENIORITY.JUNIOR]: 'Junior level: foundational tasks are fine.',
+  [SENIORITY.MID]: 'Mid level: independent problem-solving is fine.',
+  [SENIORITY.SENIOR]: 'Senior level: judgment-based tasks are fine.',
 };
 
-export function getSeniorityCriticGuidance(skillLevel?: string | null): string {
-  return CRITIC_GUIDANCE[resolveSkillLevel(skillLevel)];
+export function getSeniorityCriticGuidance(seniority?: string | null): string {
+  return CRITIC_GUIDANCE[resolveSeniority(seniority)];
 }

@@ -46,7 +46,7 @@ export class JobsService {
     const values: Partial<NewJob> = {
       title: dto.title,
       role: dto.role,
-      skillLevel: dto.skillLevel,
+      seniority: dto.seniority,
       skillCategory: dto.skillCategory,
       location: dto.location,
       employmentType: dto.employmentType,

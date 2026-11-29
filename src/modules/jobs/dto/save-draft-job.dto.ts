@@ -23,7 +23,7 @@ export class SaveDraftJobDto {
 
   @IsOptional()
   @IsString()
-  skillLevel?: string;
+  seniority?: string;
 
   @IsOptional()
   @IsString()

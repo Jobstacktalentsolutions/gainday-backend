@@ -1,7 +1,7 @@
 import { InterfaceType } from '../../roles/interface-type';
 import { INTERACTION } from '../../roles/role-module.interface';
 import { taskLengthProblems } from '../../utils/task-length.util';
-import { SKILL_LEVEL } from '../../../../common/skill-level';
+import { SENIORITY } from '../../../../common/seniority';
 import { textLimitsForSeniority } from '../../task-text-rules';
 import { QuestionBankTaskContent } from '../../../../db/schema/question-bank.schema';
 
@@ -138,14 +138,14 @@ describe('taskLengthProblems', () => {
       taskLengthProblems(
         input,
         INTERACTION.PRIORITY_RANKING,
-        SKILL_LEVEL.JUNIOR,
+        SENIORITY.JUNIOR,
       ),
     ).toHaveLength(1);
     expect(
       taskLengthProblems(
         input,
         INTERACTION.PRIORITY_RANKING,
-        SKILL_LEVEL.SENIOR,
+        SENIORITY.SENIOR,
       ),
     ).toEqual([]);
   });

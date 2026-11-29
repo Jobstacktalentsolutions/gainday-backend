@@ -6,7 +6,7 @@ describe('IsAfterToday validator', () => {
     const dto = new CreateJobDto();
     dto.title = 'Software Engineer';
     dto.role = 'Engineering';
-    dto.skillLevel = 'Mid';
+    dto.seniority = 'Mid';
     dto.location = 'London, UK';
     dto.employmentType = 'Full-time';
     return dto;

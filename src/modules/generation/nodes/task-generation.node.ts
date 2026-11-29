@@ -54,14 +54,14 @@ async function generateReplacementCandidate(
   const candidateId = `cand-${state.currentSlotIndex + 1}-retry-${state.currentAttempt + 1}`;
   const result = await model.invoke([
     new SystemMessage(
-      buildReplacementCandidatePrompt(state.skillLevel, eligibleTypesDescription),
+      buildReplacementCandidatePrompt(state.seniority, eligibleTypesDescription),
     ),
     new HumanMessage(
       JSON.stringify({
         category: state.category,
         intent: state.intent,
         problem: state.problem,
-        skillLevel: state.skillLevel ?? null,
+        seniority: state.seniority ?? null,
         candidateId,
       }),
     ),
@@ -155,7 +155,7 @@ export function taskGenerationNode(ctx: GenerationContext) {
         category: state.category,
         intent: state.intent,
         problem: state.problem,
-        skillLevel: state.skillLevel,
+        seniority: state.seniority,
         timeBudgetMinutes: slotBudgetMinutes(ctx.config.selectedTaskCount),
         taskType: candidate.taskType,
         briefDescription: candidate.briefDescription,

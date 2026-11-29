@@ -47,7 +47,7 @@ import {
 } from './task-content-generator';
 import { randomUUID } from 'crypto';
 import { TaskSpecError } from './roles/role-module.interface';
-import { resolveSkillLevel } from './task-text-rules';
+import { resolveSeniority } from './task-text-rules';
 import { JobBoardCacheService } from '../jobs/job-board/job-board-cache.service';
 
 export interface GenerationResult {
@@ -134,6 +134,11 @@ export class GenerationService {
         `Job ${job.id} has no description; cannot run generation on an incomplete draft`,
       );
     }
+    if (job.seniority === null) {
+      throw new Error(
+        `Job ${job.id} has no seniority level; the employer must choose one before generation`,
+      );
+    }
 
     const initialState: Partial<GenerationState> = {
       jobId: job.id,
@@ -141,7 +146,7 @@ export class GenerationService {
       requiredSkills: job.requiredSkills,
       businessProblemRaw: job.businessProblem || undefined,
       declaredRole: job.role === null ? undefined : job.role,
-      skillLevel: job.skillLevel === null ? undefined : job.skillLevel,
+      seniority: job.seniority,
     };
 
     const tracker = new GenerationProgressTracker(config.selectedTaskCount);
@@ -261,7 +266,7 @@ export class GenerationService {
       .from(jobExtractions)
       .where(eq(jobExtractions.jobId, jobId));
     const [jobRecord] = await this.db
-      .select({ skillLevel: jobs.skillLevel })
+      .select({ seniority: jobs.seniority })
       .from(jobs)
       .where(eq(jobs.id, jobId));
 
@@ -288,7 +293,7 @@ export class GenerationService {
           category: extraction.category,
           intent: extraction.intent,
           problem: extraction.problem,
-          skillLevel: jobRecord?.skillLevel ?? null,
+          seniority: jobRecord?.seniority ?? null,
           existingTask,
           guidance,
         });
@@ -305,7 +310,7 @@ export class GenerationService {
           category: extraction.category,
           intent: extraction.intent,
           problem: extraction.problem,
-          skillLevel: jobRecord?.skillLevel ?? null,
+          seniority: jobRecord?.seniority ?? null,
           taskType: patternTypeDef.key,
           briefDescription: patternTypeDef.description,
           guidance,
@@ -398,7 +403,7 @@ export class GenerationService {
         description: dto.description,
         requiredSkills: dto.requiredSkills ?? [],
         role: dto.role ?? null,
-        skillLevel: resolveSkillLevel(dto.skillLevel),
+        seniority: resolveSeniority(dto.seniority),
         location: 'N/A',
         employmentType: 'N/A',
         salaryRange: { min: null, max: null, currency: 'GBP' },

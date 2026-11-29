@@ -23,8 +23,8 @@ export class CreateJobDto {
   role: string;
 
   @IsString()
-  @MinLength(1, { message: 'Skill level is required' })
-  skillLevel: string;
+  @MinLength(1, { message: 'Seniority is required' })
+  seniority: string;
 
   @IsOptional()
   @IsString()

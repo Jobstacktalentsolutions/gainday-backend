@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { JOB_DESCRIPTION_TARGET_LENGTH } from '../job-description.constants';
-import { SKILL_LEVEL_VALUES } from '../../../common/skill-level';
 
 // Structured output for POST /jobs/parse-description — takes a recruiter's raw, unstructured job
 // description text and both (a) extracts the fields the employer job-posting form knows about,
@@ -21,12 +20,6 @@ export const parsedJobDescriptionSchema = z.object({
         'short domain name in the posting\'s own terms), then " > " and the sub-role when the posting names ' +
         'one, e.g. "Finance > Private Equity" or "Customer Service > Retention". Do not force the domain ' +
         'into a fixed list. Null only if genuinely undeterminable.',
-    ),
-  skillLevel: z
-    .enum(SKILL_LEVEL_VALUES)
-    .nullable()
-    .describe(
-      'Seniority level ONLY if the posting explicitly names one (e.g. "entry-level" or "graduate" for Entry level, "junior" for Junior level,"mid-level" for Mid level, "senior", "lead" or "principal" for Senior level). Never infer it from conventional details',
     ),
   skillCategory: z
     .string()

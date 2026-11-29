@@ -64,12 +64,12 @@ export async function checkRelevance(
     taskCriticSchema,
   );
   const result = await structuredModel.invoke([
-    new SystemMessage(buildCritiqueCheckPrompt(extraction.skillLevel)),
+    new SystemMessage(buildCritiqueCheckPrompt(extraction.seniority)),
     new HumanMessage(
       JSON.stringify({
         category: extraction.category,
         intent: extraction.intent,
-        skillLevel: extraction.skillLevel ?? null,
+        seniority: extraction.seniority ?? null,
         taskContent: candidateVisibleContent(task.taskContent, objectiveType),
       }),
     ),

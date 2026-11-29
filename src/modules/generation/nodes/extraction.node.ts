@@ -44,7 +44,7 @@ export function extractionNode(ctx: GenerationContext) {
           jobDescription: state.jobDescription,
           requiredSkills: state.requiredSkills,
           businessProblemRaw: state.businessProblemRaw ?? null,
-          skillLevel: state.skillLevel ?? null,
+          seniority: state.seniority ?? null,
         }),
       ),
     ]);

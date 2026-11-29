@@ -24,7 +24,7 @@ export interface TaskPlanRequest {
   category: string;
   intent: string;
   problem: string | null;
-  skillLevel?: string | null;
+  seniority?: string | null;
 }
 
 /** Asks the model to plan the simulation's tasks. Shared by the pipeline and the seniority evaluation. */
@@ -44,7 +44,7 @@ export async function requestTaskPlan(
   const prompt = buildPlanTasksPrompt(
     request.targetCount,
     allowedTypeKeys.length,
-    request.skillLevel,
+    request.seniority,
   );
   return planner.invoke([
     new SystemMessage(
@@ -55,7 +55,7 @@ export async function requestTaskPlan(
         category: request.category,
         intent: request.intent,
         problem: request.problem,
-        skillLevel: request.skillLevel ?? null,
+        seniority: request.seniority ?? null,
       }),
     ),
   ]);
@@ -81,7 +81,7 @@ export function planTasksNode(ctx: GenerationContext) {
       category: state.category,
       intent: state.intent,
       problem: state.problem,
-      skillLevel: state.skillLevel,
+      seniority: state.seniority,
     });
 
     let candidatePool: TaskCandidateRecord[] = [];

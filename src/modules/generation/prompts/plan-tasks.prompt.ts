@@ -4,7 +4,7 @@ import { getSeniorityPlanningGuidance } from './seniority.prompt';
 export function buildPlanTasksPrompt(
   targetCount: number,
   allowedTypesCount: number,
-  skillLevel?: string | null,
+  seniority?: string | null,
 ): string {
   const isConstrained = allowedTypesCount < targetCount;
 
@@ -26,7 +26,7 @@ export function buildPlanTasksPrompt(
     `Together the tasks must fit in ${DEFAULT_SIMULATION_TIME_LIMIT_MINUTES} minutes, including reading and answering. Keep each focused on a manageable piece of work.`,
     'Choose work aligned with the stated Category, Intent, and Problem.',
     '',
-    getSeniorityPlanningGuidance(skillLevel),
+    getSeniorityPlanningGuidance(seniority),
     '',
     constraintRules,
   ].join('\n');
