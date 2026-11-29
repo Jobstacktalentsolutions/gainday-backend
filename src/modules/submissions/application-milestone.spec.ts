@@ -1,6 +1,6 @@
 import { SubmissionsService } from './submissions.service';
 import { NotificationsService } from '../notifications/notifications.service';
-import { EmailQueueService } from '../email/email-queue.service';
+import { EmailQueueService } from '../notifications/email-queue.service';
 import * as ejs from 'ejs';
 import * as path from 'path';
 

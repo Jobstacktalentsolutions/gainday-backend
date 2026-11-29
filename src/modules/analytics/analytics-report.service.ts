@@ -6,7 +6,7 @@ import type { DrizzleDb } from '../../db/client';
 import { DRIZZLE } from '../../db/db.constants';
 import { Audience, dailyVisitorStats } from '../../db/schema';
 import type { AnalyticsTimeframe } from '../admin/analytics-buckets';
-import { REDIS } from '../redis/redis.constants';
+import { REDIS } from '../../redis/redis.constants';
 import { analyticsKeys } from './analytics.constants';
 import {
   addDays,

@@ -11,16 +11,9 @@ import {
   TaskCandidateRecord,
 } from '../../../db/schema/job-extractions.schema';
 import { withGeminiSafeStructuredOutput } from '../../ai/gemini-structured-output.util';
+import { RANK_SELECT_JUDGE_PROMPT } from '../prompts/rank-select.prompt';
 
 const logger = new Logger('GenerationPipeline:rankSelect');
-
-const JUDGE_PROMPT = `You are scoring a pool of candidate job-simulation tasks against an explicit
-rubric. For each candidate, score:
-- alignmentWithIntent (0-10): how well the candidate tests the stated Intent.
-- alignmentWithCategory (0-10): how well the candidate fits the stated Category.
-- problemIncorporationPotential (0-10, or null if no Problem was given): how well the candidate
-  could meaningfully incorporate the stated business Problem.
-Score every candidate provided. Do not omit any.`;
 
 function computeComposite(score: {
   alignmentWithIntent: number;
@@ -46,7 +39,7 @@ export function rankSelectNode(ctx: GenerationContext) {
     );
 
     const result = await model.invoke([
-      new SystemMessage(JUDGE_PROMPT),
+      new SystemMessage(RANK_SELECT_JUDGE_PROMPT),
       new HumanMessage(
         JSON.stringify({
           category: state.category,

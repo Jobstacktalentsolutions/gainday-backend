@@ -15,12 +15,11 @@ import { SubmissionsModule } from './modules/submissions/submissions.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
-import { EmailModule } from './modules/email/email.module';
 import { SupportModule } from './modules/support/support.module';
 import { ReviewsModule } from './modules/reviews/reviews.module';
 import { CapabilityPassportModule } from './modules/capability-passport/capability-passport.module';
 import { JobRecommendationsModule } from './modules/job-recommendations/job-recommendations.module';
-import { RedisModule } from './modules/redis/redis.module';
+import { RedisModule } from './redis/redis.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 
 import { AppController } from './app.controller';
@@ -71,7 +70,6 @@ import { AppService } from './app.service';
     PaymentsModule,
     AdminModule,
     NotificationsModule,
-    EmailModule,
     SupportModule,
     ReviewsModule,
     JobRecommendationsModule,

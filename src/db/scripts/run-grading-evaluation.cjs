@@ -15,7 +15,7 @@ const { Queue } = require('bullmq');
 const { RoleRegistry } = require('../../modules/generation/roles/role-registry');
 const { parseAnswers } = require('../../modules/submissions/answer-validation');
 const { NotificationsService } = require('../../modules/notifications/notifications.service');
-const { EmailQueueService } = require('../../modules/email/email-queue.service');
+const { EmailQueueService } = require('../../modules/notifications/email-queue.service');
 const ts = require('typescript');
 const Module = require('module');
 

@@ -21,7 +21,7 @@ import {
   jobs,
   users,
 } from '../../db/schema';
-import { EmailService } from '../email/email.service';
+import { EmailService } from '../notifications/email.service';
 import { buildJobRecommendationsEmail } from '../notifications/job-recommendation-email';
 import { NotificationPreferencesService } from '../notifications/notification-preferences.service';
 

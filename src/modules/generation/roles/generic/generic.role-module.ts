@@ -1,8 +1,6 @@
 import { SKILL_LEVEL } from '../../../../common/skill-level';
-import {
-  getSeniorityCriticGuidance,
-  resolveSkillLevel,
-} from '../../task-text-rules';
+import { resolveSkillLevel } from '../../task-text-rules';
+import { buildGenericDomainRelevancePrompt } from '../../prompts/critic.prompt';
 import { HumanMessage, SystemMessage } from '@langchain/core/messages';
 import {
   RelevanceCheckResult,
@@ -211,9 +209,10 @@ export const GenericRoleModule: RoleModule = {
 
       const result = await model.invoke([
         new SystemMessage(
-          `This task is for domain "${extraction.category}", which has no pre-built template.\n\n` +
-            getSeniorityCriticGuidance(extraction.skillLevel) +
-            `\n\nSet relevant=true when the task covers a situation people in "${extraction.category}" deal with, technical or not, including the customers and business events the work affects. Set relevant=false only if it has no such connection.`,
+          buildGenericDomainRelevancePrompt(
+            extraction.category,
+            extraction.skillLevel,
+          ),
         ),
         new HumanMessage(JSON.stringify({ extraction, task })),
       ]);

@@ -9,6 +9,7 @@ import { intentProblemExtractionSchema } from '../schemas/extraction.schema';
 import { withGeminiSafeStructuredOutput } from '../../ai/gemini-structured-output.util';
 import { resolveCategory } from '../roles/category-routing';
 import { inferRole } from '../roles/role-inference';
+import { buildIntentProblemPrompt } from '../prompts/extraction.prompt';
 
 const logger = new Logger('GenerationPipeline:extraction');
 
@@ -31,23 +32,13 @@ export function extractionNode(ctx: GenerationContext) {
       `Resolved role module for "${category}" (${roleModule.allowedTaskPatternTypes.length} allowed task pattern types)`,
     );
 
-    const intentProblemPrompt = `You are extracting Intent and Problem from a recruiter's job
-posting input, for a role in the category "${category}".
-
-${roleModule.extraction.intentFramingGuidance}
-${roleModule.extraction.expectedTaskGuidance}
-
-Intent is always required: the skills and competencies the posting asks the hire to demonstrate. Describe
-them even when the category does not fit the posting; never write "not applicable". Problem is the specific business problem the employer describes wanting this hire
-to help solve — extract it ONLY if it is actually stated in the input. If no business problem is
-stated, return null for problem. Never invent or infer a problem that is not present.`;
 
     const intentProblemModel = withGeminiSafeStructuredOutput(
       ctx.generationModel,
       intentProblemExtractionSchema,
     );
     const intentProblemResult = await intentProblemModel.invoke([
-      new SystemMessage(intentProblemPrompt),
+      new SystemMessage(buildIntentProblemPrompt(category, roleModule.extraction)),
       new HumanMessage(
         JSON.stringify({
           jobDescription: state.jobDescription,

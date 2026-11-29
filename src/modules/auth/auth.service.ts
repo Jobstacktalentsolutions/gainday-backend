@@ -26,7 +26,7 @@ import type { DrizzleDb } from '../../db/client';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 import Redis from 'ioredis';
-import { REDIS } from '../redis/redis.constants';
+import { REDIS } from '../../redis/redis.constants';
 import { normalizeEmail } from '../../utils/normalize-email';
 
 const EMAIL_VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000;

@@ -10,13 +10,11 @@ import { generateTaskContent } from '../task-content-generator';
 import { TaskSpecError } from '../roles/role-module.interface';
 import { QuestionBankTaskContent } from '../../../db/schema/question-bank.schema';
 import { taskCandidateSchema } from '../schemas/task-candidate.schema';
-import {
-  getSeniorityPlanningGuidance,
-  getSeniorityReplacementFocus,
-} from '../task-text-rules';
 import { withGeminiSafeStructuredOutput } from '../../ai/gemini-structured-output.util';
 import { z } from 'zod';
 import { slotBudgetMinutes } from '../utils/task-budget.util';
+import { buildReplacementCandidatePrompt } from '../prompts/replacement-candidate.prompt';
+import { formatAllowedTaskTypes } from '../prompts/shared.prompt';
 
 const logger = new Logger('GenerationPipeline:taskGeneration');
 
@@ -51,17 +49,12 @@ async function generateReplacementCandidate(
   });
   const model = withGeminiSafeStructuredOutput(ctx.generationModel, schema);
 
-  const eligibleTypesDescription = eligibleTypes
-    .map((t) => `- ${t.key}: ${t.description}`)
-    .join('\n');
+  const eligibleTypesDescription = formatAllowedTaskTypes(eligibleTypes);
 
   const candidateId = `cand-${state.currentSlotIndex + 1}-retry-${state.currentAttempt + 1}`;
   const result = await model.invoke([
     new SystemMessage(
-      `Generate a single replacement candidate task for this role to replace a rejected candidate. ${getSeniorityReplacementFocus(state.skillLevel)}
-The task must be highly aligned with the stated Category and Intent, and incorporate the business Problem if provided.\n${getSeniorityPlanningGuidance(state.skillLevel)}
-Allowed task types (do not invent new types):
-${eligibleTypesDescription}`,
+      buildReplacementCandidatePrompt(state.skillLevel, eligibleTypesDescription),
     ),
     new HumanMessage(
       JSON.stringify({

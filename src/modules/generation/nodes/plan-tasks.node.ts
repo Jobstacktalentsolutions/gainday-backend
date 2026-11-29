@@ -6,7 +6,8 @@ import {
   GenerationStateUpdate,
 } from '../state/generation-state';
 import { plannedSimulationSchema } from '../schemas/task-candidate.schema';
-import { getSeniorityPlanningGuidance } from '../task-text-rules';
+import { buildPlanTasksPrompt } from '../prompts/plan-tasks.prompt';
+import { formatAllowedTaskTypes } from '../prompts/shared.prompt';
 import {
   RoleModuleNotConfiguredError,
   TaskPatternTypeDefinition,
@@ -14,40 +15,8 @@ import {
 import { BaseChatModel } from '@langchain/core/language_models/chat_models';
 import { TaskCandidateRecord } from '../../../db/schema/job-extractions.schema';
 import { withGeminiSafeStructuredOutput } from '../../ai/gemini-structured-output.util';
-import { DEFAULT_SIMULATION_TIME_LIMIT_MINUTES } from '../../../db/schema/simulations.schema';
 
 const logger = new Logger('GenerationPipeline:planTasks');
-
-export function buildPlanTasksPrompt(
-  targetCount: number,
-  allowedTypesCount: number,
-  skillLevel?: string | null,
-): string {
-  const isConstrained = allowedTypesCount < targetCount;
-
-  const constraintRules = isConstrained
-    ? `CONSTRAINTS:
-1. Only ${allowedTypesCount} task types exist for this role, but exactly ${targetCount} tasks are required.
-2. You MUST use every available task type at least once.
-3. For remaining slots, duplicate the task type(s) most crucial to this job. Give each duplicate a distinct scenario and briefDescription.
-4. Each candidateId must be unique ("cand-1", "cand-2", ...).
-5. Do not invent new task types.`
-    : `CONSTRAINTS:
-1. Every task must have a UNIQUE taskType from the allowed list (no duplicates).
-2. Gear towards selecting taskTypes that are inline with the Job.
-2. Each candidateId must be unique ("cand-1", "cand-2", ...).
-3. Do not invent new task types.`;
-
-  return [
-    `Plan exactly ${targetCount} realistic simulation tasks for this role.`,
-    `Together the tasks must fit in ${DEFAULT_SIMULATION_TIME_LIMIT_MINUTES} minutes, including reading and answering. Keep each focused on a manageable piece of work.`,
-    'Choose work aligned with the stated Category, Intent, and Problem.',
-    '',
-    getSeniorityPlanningGuidance(skillLevel),
-    '',
-    constraintRules,
-  ].join('\n');
-}
 
 export interface TaskPlanRequest {
   targetCount: number;
@@ -71,9 +40,7 @@ export async function requestTaskPlan(
     model,
     plannedSimulationSchema(allowedTypeKeys),
   );
-  const allowedTypesDescription = request.allowedTypes
-    .map((t) => `- ${t.key}: ${t.description}`)
-    .join('\n');
+  const allowedTypesDescription = formatAllowedTaskTypes(request.allowedTypes);
   const prompt = buildPlanTasksPrompt(
     request.targetCount,
     allowedTypeKeys.length,

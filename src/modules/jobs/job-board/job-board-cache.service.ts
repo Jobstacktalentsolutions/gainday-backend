@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import Redis from 'ioredis';
-import { REDIS } from '../../redis/redis.constants';
+import { REDIS } from '../../../redis/redis.constants';
 
 const VERSION_KEY = 'job-board:version';
 const RANKING_TTL_SECONDS = 3 * 60 * 60;

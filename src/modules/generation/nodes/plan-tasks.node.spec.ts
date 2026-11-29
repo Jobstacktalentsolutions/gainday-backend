@@ -1,4 +1,5 @@
-import { planTasksNode, buildPlanTasksPrompt } from './plan-tasks.node';
+import { planTasksNode } from './plan-tasks.node';
+import { buildPlanTasksPrompt } from '../prompts/plan-tasks.prompt';
 import { GenerationContext } from '../graph/generation-context';
 import { GenerationState } from '../state/generation-state';
 import { BaseChatModel } from '@langchain/core/language_models/chat_models';

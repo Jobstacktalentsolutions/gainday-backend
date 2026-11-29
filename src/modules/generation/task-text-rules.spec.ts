@@ -1,8 +1,8 @@
+import { resolveSkillLevel } from './task-text-rules';
 import {
   getSeniorityGuidance,
   getSeniorityPlanningGuidance,
-  resolveSkillLevel,
-} from './task-text-rules';
+} from './prompts/seniority.prompt';
 import { SKILL_LEVEL } from '../../common/skill-level';
 
 describe('skill level', () => {

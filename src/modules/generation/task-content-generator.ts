@@ -25,8 +25,6 @@ import {
   TaskPatternTypeDefinition,
   TaskSpecTemplate,
   TaskSpecError,
-  INTERACTION,
-  type ObjectiveComponentType,
 } from './roles/role-module.interface';
 import {
   objectiveInstruction,
@@ -34,103 +32,22 @@ import {
   withoutObjectiveInstruction,
 } from './utils/objective-instruction.util';
 import { taskSpecSchema } from './schemas/task-spec.schema';
-import {
-  textLimitsForSeniority,
-  getSeniorityGuidance,
-  getSeniorityDataGuidance,
-} from './task-text-rules';
 import { withGeminiSafeStructuredOutput } from '../ai/gemini-structured-output.util';
 import { CustomerServiceTaskType } from './roles/customer-service/customer-service.role-module';
-import {
-  hasReferenceMaterial,
-  readingBudget,
-  slotBudgetMinutes,
-  writtenResponseLimit,
-} from './utils/task-budget.util';
 import { requireTaskText } from './utils/task-text.util';
 import {
   shuffleObjectiveOrder,
   withAnswerKey,
 } from './utils/objective-order.util';
 import { InterfaceType, withWrittenWordLimit } from './roles/interface-type';
-
-/**
- * What the candidate reads must not give them tips. Shared by the generate and modify prompts so the
- * two cannot drift. Requirements of the work are allowed; tips on how to do well are not. What a
- * strong, mid and weak answer looks like is decided later, when the grading anchors are generated.
- */
-const CANDIDATE_FACING_TEXT_RULES = `Candidate-facing fields (scenarioDescription, questionPrompt, interfacePayload):
-- scenarioDescription: strictly the situation, facts, and stimulus.
-- questionPrompt: the deliverable, as concisely as possible, in one or two lines.`;
-
-/**
- * The platform starts the question with the answer control's instruction (see objective-instruction.util), so the
- * model writes only the written part. Without this it lists the items in the question and fills objectiveComponent
- * with instructions about how to answer.
- */
-function structuredAnswerRule(
-  objectiveType?: ObjectiveComponentType,
-  fields = 'questionPrompt',
-): string {
-  return objectiveInstruction(objectiveType)
-    ? `
-The platform shows the items in objectiveComponent as a control the candidate works on, and starts the question with the control's instruction. objectiveComponent holds the things the candidate works on, such as the real leads, steps or options, each written out in full, and never the candidate's answer, a rank or a deliverable. Write ${fields} for the written part only, never listing the items or asking the candidate to enter them.`
-    : '';
-}
-
-const MARKDOWN_RULES = `Free-text fields are GitHub-flavored Markdown. Use lists, bold or italics only to present the
-material itself (emails, line items, data), never HTML, and never to list what the answer should contain.`;
-
-const TASK_SCOPE_RULE = `Keep the task to one focused piece of work. The structured answer and any written response should support the same objective. Do not add separate deliverables beyond what the task type requires.`;
-
-const READABILITY_RULE = `Make the candidate-facing material easy to scan. Give the candidate every fact the answer needs, each stated once and in the place it fits: the scenario, or the reference material when there is one. Use short labels to refer to material. Use a brief placeholder, not repeated instructions.`;
-
-/** Whether a pattern's interfaces show reference material, for the reading allowance. */
-const patternInterfaceTypes = (
-  def: TaskPatternTypeDefinition,
-): InterfaceType[] =>
-  def.allowedInterfaceTypes ?? (def.interfaceType ? [def.interfaceType] : []);
-
-export const TIMING_AND_LIMITS_RULE = (
-  questionWords: number,
-  timeBudgetMinutes: number = slotBudgetMinutes(),
-  hasReference: boolean,
-) => {
-  const budget = readingBudget(timeBudgetMinutes, questionWords, hasReference);
-  // The model picks a value in this range; the range follows from the budget, so it never does the arithmetic.
-  const written = {
-    min: writtenResponseLimit(timeBudgetMinutes, budget.total).max,
-    max: writtenResponseLimit(timeBudgetMinutes, 0).max,
-  };
-  const reference = hasReference
-    ? `reference tabs, tables and options ${budget.reference}`
-    : 'no reference material';
-  return `Time and size:
-- The task budget is ${timeBudgetMinutes} minutes, reading included. Set expectedDurationMinutes to the time this task needs, at most ${timeBudgetMinutes}.
-- Words the candidate reads, at most ${budget.total}: scenario about ${budget.scenario}, question ${budget.question}, ${reference}.
-- For a written answer, set wordLimit.max between ${written.min} and ${written.max}, and wordLimit.min about 40% of max.
-- Ask for the deliverable in one or two lines. No numbered or multi-part lists.`;
-};
-
-export function buildTaskGenerationPromptBase(
-  skillLevel?: string | null,
-): string {
-  return [
-    'Generate the full content for one job-simulation task,',
-    "matching the given candidate's taskType. Produce a scenario and the task components appropriate",
-    'to that taskType. Focus on one manageable piece of work that fits the target seniority.',
-    '',
-    getSeniorityGuidance(skillLevel),
-    '',
-    TASK_SCOPE_RULE,
-    '',
-    READABILITY_RULE,
-    '',
-    CANDIDATE_FACING_TEXT_RULES,
-    '',
-    MARKDOWN_RULES,
-  ].join('\n');
-}
+import {
+  buildFlexibleDraftSystemPrompt,
+  buildFlexibleSelectionSystemPrompt,
+  buildGenerateTaskSystemPrompt,
+  buildModifyTaskSystemPrompt,
+  buildSpecTaskSystemPrompt,
+} from './prompts/task-generation.prompt';
+import { textLimitsForSeniority } from './task-text-rules';
 
 export interface GenerateTaskContentParams {
   model: BaseChatModel;
@@ -147,14 +64,6 @@ export interface GenerateTaskContentParams {
   /** Why the previous attempt at this slot was rejected. The next attempt must correct them. */
   revisionNotes?: string[];
   timeBudgetMinutes?: number;
-}
-
-/** Feedback from a rejected attempt, in the words the critic used. Empty when there is none. */
-export function revisionClause(notes: string[] | undefined): string {
-  if (!notes || notes.length === 0) return '';
-  return `
-
-The previous attempt was rejected. Fix every one of these problems in this attempt: ${notes.join(' ')}`;
 }
 
 /**
@@ -235,17 +144,16 @@ export async function generateTaskContent(
   );
   const structuredModel = withGeminiSafeStructuredOutput(model, schema);
 
-  const guidanceClause = guidance
-    ? `\n\nThe employer has requested the following specific direction for this task — ` +
-      `prioritize it over default variety unless it conflicts with the rules above: ${guidance}`
-    : '';
-
   const result = await structuredModel.invoke([
     new SystemMessage(
-      `${buildTaskGenerationPromptBase(skillLevel)}\n\n${TIMING_AND_LIMITS_RULE(textLimitsForSeniority(skillLevel).questionWords, timeBudgetMinutes, hasReferenceMaterial(patternInterfaceTypes(patternTypeDef)))}\nState the work once without repeating the scenario or interface instructions.${structuredAnswerRule(patternTypeDef.objectiveComponentType)}${patternTypeDef.objectiveComponentType === INTERACTION.PRIORITY_RANKING ? `\nKeep each ranking description within ${textLimitsForSeniority(skillLevel).rankingDescriptionCharacters} characters.` : ''}\n\nAvailable controls: ${answerControls(interfaceType, patternTypeDef.objectiveComponentType)} Require only actions these controls support, and do not describe the controls in the text.\n\nThis task's interfaceType is "${interfaceType}" — the ` +
-        `interfacePayload you generate must match that render mode.` +
-        (presentation.guidance ? ` ${presentation.guidance}` : '') +
-        `${guidanceClause}${revisionClause(revisionNotes)}`,
+      buildGenerateTaskSystemPrompt({
+        pattern: patternTypeDef,
+        interfaceType,
+        skillLevel,
+        timeBudgetMinutes,
+        guidance,
+        revisionNotes,
+      }),
     ),
     new HumanMessage(
       JSON.stringify({
@@ -346,7 +254,13 @@ async function generateFlexibleTaskContent(
   );
   const draft = await draftModel.invoke([
     new SystemMessage(
-      `${buildTaskGenerationPromptBase(skillLevel)}\n\n${TIMING_AND_LIMITS_RULE(textLimitsForSeniority(skillLevel).questionWords, timeBudgetMinutes, hasReferenceMaterial(patternInterfaceTypes(pattern)))}\nDescribe the work and its evidence before selecting a presentation. Put supporting artifacts and data in referenceMaterial, and describe the required answer format and reference needs in presentationNeeds. Do not mention controls that have not been selected.${structuredAnswerRule(pattern.objectiveComponentType, 'questionPrompt and presentationNeeds')}${guidance ? `\nEmployer direction: ${guidance}` : ''}${revisionClause(revisionNotes)}`,
+      buildFlexibleDraftSystemPrompt({
+        pattern,
+        skillLevel,
+        timeBudgetMinutes,
+        guidance,
+        revisionNotes,
+      }),
     ),
     new HumanMessage(
       JSON.stringify({
@@ -385,7 +299,7 @@ async function generateFlexibleTaskContent(
     selectionSchema,
   ).invoke([
     new SystemMessage(
-      `Choose the interface that best supports the task's actual answer and reference needs. ${allowedInterfaces.map((type) => `${type}: ${answerControls(type, pattern.objectiveComponentType)}${presentationCapability(type).guidance ? ` ${presentationCapability(type).guidance}` : ''}`).join('\n')}\nPopulate only the selected payload; set every other payload to null. Set wordLimit for every written answer, matched to the task's depth and allotted time. Use null only for an objective-only task. Preserve all facts, evidence, and task requirements.${structuredAnswerRule(pattern.objectiveComponentType)} Put reference material in the selected interface when supported, otherwise include it in scenarioDescription. Adjust scenarioDescription and questionPrompt only to match the chosen controls. Do not ask for unavailable controls.`,
+      buildFlexibleSelectionSystemPrompt(pattern, allowedInterfaces),
     ),
     new HumanMessage(JSON.stringify({ category, intent, task: draft })),
   ]);
@@ -429,7 +343,8 @@ async function generateFlexibleTaskContent(
         objectiveComponent,
       ) ?? undefined,
     openEndedComponent:
-      (draft.openEndedComponent as Record<string, unknown> | null) ?? undefined,
+      (draft.openEndedComponent as Record<string, unknown> | null) ??
+      undefined,
     businessProblemDerived:
       problem === null ? false : draft.businessProblemDerived,
     interfaceType,
@@ -437,33 +352,18 @@ async function generateFlexibleTaskContent(
   };
 }
 
-export function buildSpecTaskPromptBase(skillLevel?: string | null): string {
-  return [
-    'Generate one job-simulation task. Put every figure the candidate needs into',
-    '`data` as raw inputs: the system derives every total, balance, variance, margin and answer from them,',
-    'and draws the data table. In scenarioDescription and questionPrompt, state no number at all — the',
-    'table shows every figure.',
-    'Keep the scenario and question consistent with the supplied data and the case, policy and answer controls derived from it. Do not invent policy terms, transactions or requirements outside those inputs.',
-    '',
-    getSeniorityGuidance(skillLevel),
-    `Data for this level: ${getSeniorityDataGuidance(skillLevel)}`,
-    '',
-    TASK_SCOPE_RULE,
-    '',
-    READABILITY_RULE,
-    '',
-    CANDIDATE_FACING_TEXT_RULES,
-    '',
-    MARKDOWN_RULES,
-  ].join('\n');
+export interface ModifyTaskContentParams {
+  model: BaseChatModel;
+  roleModule: RoleModule;
+  category: string;
+  intent: string;
+  problem: string | null;
+  skillLevel?: string | null;
+  existingTask: QuestionBankTaskContent;
+  /** The employer's requested change — required for this path (see GenerationService.regenerateTask,
+   *  which only calls this when both guidance AND an existing task are present). */
+  guidance: string;
 }
-
-const SPEC_TASK_MODIFICATION_PROMPT_BASE = `You are given an existing task and an employer's requested change.
-Return the whole task with the change applied. Keep the data inputs and text the change does not touch.
-
-${CANDIDATE_FACING_TEXT_RULES}
-
-${MARKDOWN_RULES}`;
 
 interface GenerateSpecTaskContentParams {
   model: BaseChatModel;
@@ -516,20 +416,16 @@ async function generateSpecTaskContent(
   );
   const structuredModel = withGeminiSafeStructuredOutput(model, schema);
 
-  const basePrompt = existingTask
-    ? [
-        SPEC_TASK_MODIFICATION_PROMPT_BASE,
-        '',
-        getSeniorityGuidance(skillLevel),
-      ].join('\n')
-    : buildSpecTaskPromptBase(skillLevel);
-  const guidanceClause = guidance
-    ? `\n\nThe employer's direction for this task: ${guidance}`
-    : '';
-
   const result = await structuredModel.invoke([
     new SystemMessage(
-      `${basePrompt}\n\n${TIMING_AND_LIMITS_RULE(textLimitsForSeniority(skillLevel).questionWords, timeBudgetMinutes, hasReferenceMaterial(patternInterfaceTypes(patternTypeDef)))}${existingTask ? '' : `\nState the work once without repeating the scenario or interface instructions.`}\n\nAvailable controls: ${answerControls(patternTypeDef.interfaceType, patternTypeDef.objectiveComponentType)} Require only actions these controls support, and do not describe the controls in the text.\n\nThis task's interfaceType is "${patternTypeDef.interfaceType}".${guidanceClause}${revisionClause(revisionNotes)}`,
+      buildSpecTaskSystemPrompt({
+        pattern: patternTypeDef,
+        skillLevel,
+        timeBudgetMinutes,
+        guidance,
+        revisionNotes,
+        isEdit: Boolean(existingTask),
+      }),
     ),
     new HumanMessage(
       JSON.stringify({
@@ -574,19 +470,6 @@ async function generateSpecTaskContent(
     serverOnly: derived.serverOnly,
   };
 }
-
-const TASK_MODIFICATION_PROMPT_BASE = `You are given an existing job-simulation task and a specific
-change an employer wants made to it. Modify the task to reflect that request as directly and
-minimally as possible — this is an edit, not a rewrite: keep the title, scenario, numbers, options,
-and every other detail that the request doesn't touch exactly as they are. Only when the request
-requires it for internal consistency (e.g. a changed number that other fields reference) should you
-adjust a field you weren't directly asked to change.
-
-${CANDIDATE_FACING_TEXT_RULES}
-
-If the existing text already breaks these rules, fix that as part of the edit.
-
-${MARKDOWN_RULES} Preserve existing markdown structure unless the change calls for different structure.`;
 
 export interface ReviseTaskContentParams {
   model: BaseChatModel;
@@ -652,19 +535,6 @@ export async function reviseTaskContent(
     existingTask,
     guidance: `Fix these problems and keep everything else. Where a section is over its limit, shorten that section to its target by removing repeated or unnecessary wording first; keep every fact the answer needs: ${revisionNotes.join(' ')}`,
   });
-}
-
-export interface ModifyTaskContentParams {
-  model: BaseChatModel;
-  roleModule: RoleModule;
-  category: string;
-  intent: string;
-  problem: string | null;
-  skillLevel?: string | null;
-  existingTask: QuestionBankTaskContent;
-  /** The employer's requested change — required for this path (see GenerationService.regenerateTask,
-   *  which only calls this when both guidance AND an existing task are present). */
-  guidance: string;
 }
 
 /**
@@ -735,9 +605,12 @@ export async function modifyTaskContent(
 
   const result = await structuredModel.invoke([
     new SystemMessage(
-      `${TASK_MODIFICATION_PROMPT_BASE}\n\n${TIMING_AND_LIMITS_RULE(textLimitsForSeniority(skillLevel).questionWords, undefined, hasReferenceMaterial([existingTask.interfaceType]))}\n\nAvailable controls: ${answerControls(interfaceType, patternTypeDef.objectiveComponentType)} Require only actions these controls support, and do not describe the controls in the text.${structuredAnswerRule(patternTypeDef.objectiveComponentType)}\n\nThis task's interfaceType is "${interfaceType}" — the ` +
-        `interfacePayload you return must still match that render mode.` +
-        (presentation.guidance ? ` ${presentation.guidance}` : ''),
+      buildModifyTaskSystemPrompt({
+        interfaceType,
+        objectiveType: patternTypeDef.objectiveComponentType,
+        referenceInterfaceTypes: [existingTask.interfaceType],
+        questionWords: textLimitsForSeniority(skillLevel).questionWords,
+      }),
     ),
     new HumanMessage(
       JSON.stringify({

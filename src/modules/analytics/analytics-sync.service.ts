@@ -6,7 +6,7 @@ import type { DrizzleDb } from '../../db/client';
 import { DRIZZLE } from '../../db/db.constants';
 import { Audience, visitorDailyActivity, visitors } from '../../db/schema';
 import { toAudience } from './analytics-audience';
-import { REDIS } from '../redis/redis.constants';
+import { REDIS } from '../../redis/redis.constants';
 import {
   analyticsKeys,
   DAY_KEY_PATTERN,

@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { EmailQueueService } from '../email/email-queue.service';
+import { EmailQueueService } from './email-queue.service';
 import {
   buildJobRecommendationsEmail,
   RecommendedJob,

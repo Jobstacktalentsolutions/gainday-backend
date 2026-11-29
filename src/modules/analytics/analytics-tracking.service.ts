@@ -2,7 +2,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import Redis from 'ioredis';
 import { analyticsConfig } from '../../config/analytics.config';
 import { Audience } from '../../db/schema';
-import { REDIS } from '../redis/redis.constants';
+import { REDIS } from '../../redis/redis.constants';
 import { analyticsKeys } from './analytics.constants';
 import { dayKeyOf } from './analytics-day';
 

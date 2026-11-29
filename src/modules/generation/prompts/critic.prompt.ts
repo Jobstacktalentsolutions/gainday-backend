@@ -1,0 +1,30 @@
+import { getSeniorityCriticGuidance } from './seniority.prompt';
+
+/**
+ * The line between what a task says and advice on doing it well. The critic checks candidate text
+ * against it.
+ */
+export const REQUIREMENT_VS_TIP_RULE = `Candidate-facing text should state the deliverable and any needed format, evidence, scope, or tone. Do not coach the candidate toward the answer by suggesting a strategy, preferred conclusion, or specific tactic, or by naming the factors, sources or points the answer should cover. Flag only clear answer-leading advice; when unsure, treat it as a requirement. Never state word counts or length rules — the platform UI handles those.`;
+
+export function buildCritiqueCheckPrompt(skillLevel?: string | null): string {
+  return [
+    'You are checking a generated job-simulation task.',
+    '1. Relevance: the task fits the Category, Intent and seniority. Flag only clear mismatches.',
+    'In presentationProblems, report a questionPrompt that asks the candidate to type or enter the items of the answer control, and clearly repeated evidence between the scenario and the reference material. The items may also be named in the reference table or tabs; that is expected.',
+    'Candidate-visible material is scenarioDescription, questionPrompt, interfacePayload and objective item labels and options; answer keys, serverOnly, rubric, openEndedComponent and wordLimit are not.',
+    `2. Candidate guidance: ${REQUIREMENT_VS_TIP_RULE}`,
+    "Treat instructions to produce, explain, format, scope, or support a deliverable as requirements, not tips. When the task has an answer control, the first sentence of questionPrompt is the platform's instruction for it, which is also a requirement.",
+  ].join('\n');
+}
+
+/** Relevance check for a role with no pre-built template: the task only has to connect to the domain. */
+export function buildGenericDomainRelevancePrompt(
+  category: string,
+  skillLevel?: string | null,
+): string {
+  return (
+    `This task is for domain "${category}", which has no pre-built template.\n\n` +
+    getSeniorityCriticGuidance(skillLevel) +
+    `\n\nSet relevant=true when the task covers a situation people in "${category}" deal with, technical or not, including the customers and business events the work affects. Set relevant=false only if it has no such connection.`
+  );
+}
