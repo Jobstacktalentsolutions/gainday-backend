@@ -25,7 +25,7 @@ material itself (emails, line items, data), never HTML, and never to list what t
 
 const TASK_SCOPE_RULE = `Keep the task to one focused piece of work. The structured answer and any written response should support the same objective. Do not add separate deliverables beyond what the task type requires.`;
 
-const READABILITY_RULE = `Make the candidate-facing material easy to scan. Give the candidate every fact the answer needs, each stated once and in the place it fits: the scenario, or the reference material when there is one. Use short labels to refer to material. Use a brief placeholder, not repeated instructions.`;
+const READABILITY_RULE = `Make the candidate-facing material easy to scan. Give the candidate only the facts the answer needs, each stated once and in the place it fits: the scenario, or the reference material when there is one. Use short labels to refer to material. Use a brief placeholder, not repeated instructions.`;
 
 /** Whether a pattern's interfaces show reference material, for the reading allowance. */
 const patternInterfaceTypes = (
@@ -198,6 +198,7 @@ export function buildFlexibleDraftSystemPrompt(
 export function buildFlexibleSelectionSystemPrompt(
   pattern: TaskPatternTypeDefinition,
   allowedInterfaces: InterfaceType[],
+  revisionNotes?: string[],
 ): string {
   const options = allowedInterfaces
     .map((type) => {
@@ -205,7 +206,7 @@ export function buildFlexibleSelectionSystemPrompt(
       return `${type}: ${answerControls(type, pattern.objectiveComponentType)}${capability.guidance ? ` ${capability.guidance}` : ''}`;
     })
     .join('\n');
-  return `Choose the interface that best supports the task's actual answer and reference needs. ${options}\nPopulate only the selected payload; set every other payload to null. Set wordLimit for every written answer, matched to the task's depth and allotted time. Use null only for an objective-only task. Preserve all facts, evidence, and task requirements.${structuredAnswerRule(pattern.objectiveComponentType)} Put reference material in the selected interface when supported, otherwise include it in scenarioDescription. Adjust scenarioDescription and questionPrompt only to match the chosen controls. Do not ask for unavailable controls.`;
+  return `Choose the interface that best supports the task's actual answer and reference needs. ${options}\nChoose by filling exactly one payload and setting every other payload to null. Set wordLimit for every written answer, matched to the task's depth and allotted time. Use null only for an objective-only task. Preserve all facts, evidence, and task requirements.${structuredAnswerRule(pattern.objectiveComponentType)} Put reference material in the chosen payload when it supports it, otherwise add it to the scenario. Set scenarioDescription and questionPrompt to null to keep the draft's, and rewrite one only when the chosen controls or the reference material require it. Do not ask for unavailable controls.${revisionClause(revisionNotes)}`;
 }
 
 export interface SpecTaskPromptInput {

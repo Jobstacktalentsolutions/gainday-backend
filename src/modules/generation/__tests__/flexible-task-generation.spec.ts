@@ -114,7 +114,49 @@ describe('flexible task generation', () => {
         taskType: GenericTaskType.DRAFTED_COMMUNICATION,
         briefDescription: 'Write a PR review.',
       }),
-    ).rejects.toThrow('selected interface has no matching payload');
+    ).rejects.toThrow('No interface payload was filled in');
+  });
+
+  it('keeps the draft scenario and question when the selection leaves them null', async () => {
+    const pattern = GenericRoleModule.allowedTaskPatternTypes.find(
+      (item) => item.key === String(GenericTaskType.DRAFTED_COMMUNICATION),
+    )!;
+    const payloads: Record<string, unknown> = Object.fromEntries(
+      pattern.allowedInterfaceTypes!.map((type) => [type, null]),
+    );
+    payloads[InterfaceType.RICH_TEXT_COMPOSER] = {
+      interfaceType: InterfaceType.RICH_TEXT_COMPOSER,
+      placeholder: null,
+      wordLimit: { min: 20, max: 150 },
+    };
+    const longDraft = {
+      ...draft,
+      scenarioDescription:
+        'A teammate requests a review of a pull request that adds an unvalidated input to the checkout form.',
+    };
+    const outputs: unknown[] = [
+      longDraft,
+      { scenarioDescription: null, questionPrompt: null, payloads },
+    ];
+    jest.mocked(withGeminiSafeStructuredOutput).mockImplementation(
+      (_model, schema) =>
+        ({
+          invoke: () => Promise.resolve(schema.parse(outputs.shift())),
+        }) as never,
+    );
+    const result = await generateTaskContent({
+      model: {} as BaseChatModel,
+      roleModule: GenericRoleModule,
+      category: 'Engineering',
+      intent: 'Review code',
+      problem: null,
+      seniority: SENIORITY.MID,
+      taskType: GenericTaskType.DRAFTED_COMMUNICATION,
+      briefDescription: 'Write a PR review.',
+    });
+    expect(result.scenarioDescription).toBe(longDraft.scenarioDescription);
+    expect(result.questionPrompt).toBe(draft.questionPrompt);
+    expect(result.interfaceType).toBe(InterfaceType.RICH_TEXT_COMPOSER);
   });
 
   it('requires the model to size the word limit of a written answer', async () => {

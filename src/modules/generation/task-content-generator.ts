@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { BaseChatModel } from '@langchain/core/language_models/chat_models';
 import { z } from 'zod';
 import { HumanMessage, SystemMessage } from '@langchain/core/messages';
@@ -48,6 +49,8 @@ import {
   buildSpecTaskSystemPrompt,
 } from './prompts/task-generation.prompt';
 import { textLimitsForSeniority } from './task-text-rules';
+
+const logger = new Logger('GenerationPipeline:taskContent');
 
 export interface GenerateTaskContentParams {
   model: BaseChatModel;
@@ -282,36 +285,64 @@ async function generateFlexibleTaskContent(
         ? withWrittenWordLimit(presentationCapability(type).inputSchema)
         : presentationCapability(type).inputSchema
     ).nullable();
+  // The draft already holds the scenario and question, so the selection only overrides them when the
+  // chosen controls need different wording. Making them required made the model rewrite (or blank) them.
   const selectionSchema = z.object({
-    interfaceType: z.enum(allowedInterfaces),
-    scenarioDescription: z.string(),
+    scenarioDescription: z
+      .string()
+      .nullable()
+      .describe(
+        'Null to keep the draft scenario. Otherwise the full revised scenario in GitHub-flavored Markdown.',
+      ),
     questionPrompt: z
       .string()
+      .nullable()
       .describe(
-        questionPromptDescription(
+        `Null to keep the draft question. Otherwise the revised question. ${questionPromptDescription(
           objectiveInstruction(pattern.objectiveComponentType),
-        ),
+        )}`,
       ),
-    payloads: z.object(payloadSchemas),
+    payloads: z
+      .object(payloadSchemas)
+      .describe('Fill exactly one payload, the chosen interface. Every other payload is null.'),
   });
   const selection = await withGeminiSafeStructuredOutput(
     model,
     selectionSchema,
   ).invoke([
     new SystemMessage(
-      buildFlexibleSelectionSystemPrompt(pattern, allowedInterfaces),
+      buildFlexibleSelectionSystemPrompt(
+        pattern,
+        allowedInterfaces,
+        revisionNotes,
+      ),
     ),
     new HumanMessage(JSON.stringify({ category, intent, task: draft })),
   ]);
-  const interfaceType = selection.interfaceType;
-  const presentation = presentationCapability(interfaceType);
-  const selectedPayload: unknown = selection.payloads[interfaceType];
-  if (selectedPayload === null || selectedPayload === undefined) {
-    throw new TaskSpecError('The selected interface has no matching payload.');
+  // The chosen interface is the one payload that was filled in, so the choice and the payload cannot disagree.
+  const filled = allowedInterfaces.filter(
+    (type) => selection.payloads[type] !== null,
+  );
+  if (filled.length !== 1) {
+    logger.warn(
+      `Interface selection filled ${filled.length} payloads (${filled.join(', ') || 'none'}): ${JSON.stringify(selection).slice(0, 1500)}`,
+    );
+    throw new TaskSpecError(
+      filled.length === 0
+        ? 'No interface payload was filled in. Fill exactly one payload and set the others to null.'
+        : `Several interface payloads were filled in (${filled.join(', ')}). Fill exactly one and set the others to null.`,
+    );
   }
-  const parsedPayload: unknown =
-    presentation.inputSchema.parse(selectedPayload);
-  requireTaskText(draft.title, selection.scenarioDescription);
+  const interfaceType = filled[0];
+  const presentation = presentationCapability(interfaceType);
+  const scenarioDescription =
+    selection.scenarioDescription?.trim() || draft.scenarioDescription;
+  const questionPrompt =
+    selection.questionPrompt?.trim() || draft.questionPrompt;
+  const parsedPayload: unknown = presentation.inputSchema.parse(
+    selection.payloads[interfaceType],
+  );
+  requireTaskText(draft.title, scenarioDescription);
   const interfacePayload = presentation.materialize
     ? presentation.materialize(parsedPayload)
     : (parsedPayload as Record<string, unknown>);
@@ -332,10 +363,10 @@ async function generateFlexibleTaskContent(
     taskType,
     title: draft.title,
     expectedDurationMinutes: draft.expectedDurationMinutes,
-    scenarioDescription: selection.scenarioDescription,
+    scenarioDescription,
     questionPrompt: withObjectiveInstruction(
       pattern.objectiveComponentType,
-      selection.questionPrompt,
+      questionPrompt,
     ),
     objectiveComponent:
       shuffleObjectiveOrder(

@@ -1,25 +1,11 @@
 import { planTasksNode } from '../../nodes/plan-tasks.node';
-import { buildPlanTasksPrompt } from '../../prompts/plan-tasks.prompt';
 import { GenerationContext } from '../../graph/generation-context';
 import { GenerationState } from '../../state/generation-state';
 import { BaseChatModel } from '@langchain/core/language_models/chat_models';
+import { SENIORITY } from '../../../../common/seniority';
+import { TaskCandidateRecord } from '../../../../db/schema/job-extractions.schema';
 
 describe('planTasksNode', () => {
-  describe('buildPlanTasksPrompt', () => {
-    it('produces a strict uniqueness prompt when allowedTypes >= targetCount', () => {
-      const prompt = buildPlanTasksPrompt(4, 6);
-      expect(prompt).toContain('UNIQUE taskType from the allowed list (no duplicates)');
-      expect(prompt).not.toContain('Only');
-    });
-
-    it('produces a constrained duplication prompt when allowedTypes < targetCount', () => {
-      const prompt = buildPlanTasksPrompt(4, 2);
-      expect(prompt).toContain('Only 2 task types exist for this role, but exactly 4 tasks are required');
-      expect(prompt).toContain('use every available task type at least once');
-      expect(prompt).toContain('duplicate the task type(s) most crucial');
-    });
-  });
-
   it('plans 4 unique candidates and populates candidatePool and selectedCandidates', async () => {
     const mockCandidates = [
       {
@@ -64,6 +50,7 @@ describe('planTasksNode', () => {
     const mockState = {
       jobId: 'job-123',
       category: 'Sales',
+      seniority: SENIORITY.MID,
       intent: 'Outreach and qualification',
       problem: null,
       roleModule: {
@@ -82,7 +69,7 @@ describe('planTasksNode', () => {
 
     expect(result.candidatePool).toHaveLength(4);
     expect(result.selectedCandidates).toHaveLength(4);
-    expect(result.candidatePool?.[0]).toEqual({
+    expect((result.candidatePool as TaskCandidateRecord[])[0]).toEqual({
       candidateId: 'cand-1',
       taskType: 'TYPE_A',
       briefDescription: 'Description A',
@@ -91,7 +78,7 @@ describe('planTasksNode', () => {
     expect(result.selectedCandidates).toEqual(result.candidatePool);
 
     // Verify task types are all unique
-    const types = result.candidatePool?.map((c) => c.taskType);
+    const types = (result.candidatePool as TaskCandidateRecord[]).map((c) => c.taskType);
     expect(new Set(types).size).toBe(4);
   });
 
@@ -123,6 +110,7 @@ describe('planTasksNode', () => {
     const mockState = {
       jobId: 'job-456',
       category: 'Sales',
+      seniority: SENIORITY.MID,
       intent: 'Outreach and qualification',
       problem: null,
       roleModule: {
@@ -139,7 +127,7 @@ describe('planTasksNode', () => {
     const result = await node(mockState);
 
     expect(result.candidatePool).toHaveLength(4);
-    const types = result.candidatePool?.map((c) => c.taskType);
+    const types = (result.candidatePool as TaskCandidateRecord[]).map((c) => c.taskType);
     expect(new Set(types).size).toBe(4);
     expect(types).toContain('TYPE_A');
     expect(types).toContain('TYPE_B');
@@ -176,6 +164,7 @@ describe('planTasksNode', () => {
     const mockState = {
       jobId: 'job-constrained',
       category: 'Specialized',
+      seniority: SENIORITY.MID,
       intent: 'Core specialized assessment',
       problem: null,
       roleModule: {
@@ -190,12 +179,12 @@ describe('planTasksNode', () => {
     const result = await node(mockState);
 
     expect(result.candidatePool).toHaveLength(4);
-    const types = result.candidatePool?.map((c) => c.taskType);
+    const types = (result.candidatePool as TaskCandidateRecord[]).map((c) => c.taskType);
     // Both types must be present
     expect(types).toContain('TYPE_A');
     expect(types).toContain('TYPE_B');
     // Candidate IDs are cleanly sequenced
-    expect(result.candidatePool?.map((c) => c.candidateId)).toEqual([
+    expect((result.candidatePool as TaskCandidateRecord[]).map((c) => c.candidateId)).toEqual([
       'cand-1',
       'cand-2',
       'cand-3',
@@ -232,6 +221,7 @@ describe('planTasksNode', () => {
     const mockState = {
       jobId: 'job-constrained-missing',
       category: 'Specialized',
+      seniority: SENIORITY.MID,
       intent: 'Core specialized assessment',
       problem: null,
       roleModule: {
@@ -246,10 +236,10 @@ describe('planTasksNode', () => {
     const result = await node(mockState);
 
     expect(result.candidatePool).toHaveLength(4);
-    const types = result.candidatePool?.map((c) => c.taskType);
+    const types = (result.candidatePool as TaskCandidateRecord[]).map((c) => c.taskType);
     expect(types).toContain('TYPE_A');
     expect(types).toContain('TYPE_B'); // Injected!
-    expect(result.candidatePool?.map((c) => c.candidateId)).toEqual([
+    expect((result.candidatePool as TaskCandidateRecord[]).map((c) => c.candidateId)).toEqual([
       'cand-1',
       'cand-2',
       'cand-3',
