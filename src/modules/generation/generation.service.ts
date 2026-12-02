@@ -18,6 +18,7 @@ import {
   users,
   employerProfiles,
   UserRole,
+  JobStatus,
 } from '../../db/schema';
 import {
   GENERATION_MODEL,
@@ -422,7 +423,7 @@ export class GenerationService {
       const result = await this.runGeneration(testJob);
       await this.db
         .update(jobs)
-        .set({ status: 'ACTIVE', updatedAt: new Date() })
+        .set({ status: JobStatus.DRAFT, updatedAt: new Date() })
         .where(eq(jobs.id, testJob.id));
       await this.jobBoardCache.invalidateAll();
       return result;

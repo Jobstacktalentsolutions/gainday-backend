@@ -16,6 +16,6 @@ export const taskCriticSchema = relevanceCheckSchema.extend({
   presentationProblems: z
     .array(z.string())
     .describe(
-      'Specific substantial duplication or unusable answer controls; empty if none.',
+      'Specific substantial duplication, unusable answer controls, or candidate-visible material that already carries out what the question asks; empty if none.',
     ),
 });
