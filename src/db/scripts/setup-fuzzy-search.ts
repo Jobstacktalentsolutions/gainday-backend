@@ -6,7 +6,7 @@ async function main() {
   const pool = new Pool({ connectionString: process.env.DATABASE_URL });
   try {
     await pool.query('CREATE EXTENSION IF NOT EXISTS pg_trgm');
-    for (const column of ['title', 'role', 'location', 'skill_category'] as const) {
+    for (const column of ['title', 'role', 'location'] as const) {
       await pool.query(`CREATE INDEX IF NOT EXISTS jobs_${column}_trgm_idx ON jobs USING gin (${column} gin_trgm_ops)`);
     }
     console.log('Fuzzy search extension and job indexes are ready.');

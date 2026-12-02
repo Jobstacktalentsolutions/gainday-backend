@@ -39,11 +39,6 @@ export class SaveDraftJobDto {
   @IsOptional()
   @IsString()
   @IsMeaningfulText()
-  skillCategory?: string;
-
-  @IsOptional()
-  @IsString()
-  @IsMeaningfulText()
   location?: string;
 
   @IsOptional()

@@ -89,7 +89,7 @@ export class JobBoardService {
     let matchingSearchIds = search
       ? new Set((await this.db.select({ id: jobs.id }).from(jobs).where(and(
           eq(jobs.status, 'ACTIVE'),
-          or(fuzzySearch(search, [jobs.title, jobs.role, jobs.skillCategory, jobs.location]), fuzzySearchArray(search, jobs.requiredSkills)),
+          or(fuzzySearch(search, [jobs.title, jobs.role, jobs.location]), fuzzySearchArray(search, jobs.requiredSkills)),
         ))).map((job) => job.id))
       : null;
     if (search && matchingSearchIds?.size === 0) {

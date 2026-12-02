@@ -21,12 +21,6 @@ export const parsedJobDescriptionSchema = z.object({
         'one, e.g. "Finance > Private Equity" or "Customer Service > Retention". Do not force the domain ' +
         'into a fixed list. Null only if genuinely undeterminable.',
     ),
-  skillCategory: z
-    .string()
-    .nullable()
-    .describe(
-      'A short, specific sub-domain or specialism within the role, e.g. "Credit Risk", "Reconciliation", "Enterprise Sales". Null if not evident.',
-    ),
   location: z
     .string()
     .nullable()

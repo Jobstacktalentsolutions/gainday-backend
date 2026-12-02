@@ -55,7 +55,6 @@ export class JobsService {
       // Drafts can omit the role, so only a provided role is canonicalised.
       role: dto.role === undefined ? undefined : canonicalCategory(dto.role),
       seniority: dto.seniority,
-      skillCategory: dto.skillCategory,
       location: dto.location,
       employmentType: dto.employmentType,
       isRemoteFriendly: dto.isRemoteFriendly,

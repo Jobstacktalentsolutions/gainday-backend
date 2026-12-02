@@ -50,7 +50,6 @@ export const jobs = pgTable('jobs', {
   requiredSkills: text('required_skills').array().notNull().default([]),
   role: varchar('role', { length: 100 }),
   seniority: varchar('seniority', { length: 100 }),
-  skillCategory: varchar('skill_category', { length: 255 }),
   companyDescription: text('company_description'),
   isRemoteFriendly: boolean('is_remote_friendly').notNull().default(false),
   location: varchar('location', { length: 255 }),

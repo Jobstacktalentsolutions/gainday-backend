@@ -35,11 +35,6 @@ export class CreateJobDto {
   @MinLength(1, { message: 'Seniority is required' })
   seniority: string;
 
-  @IsOptional()
-  @IsString()
-  @IsMeaningfulText()
-  skillCategory?: string;
-
   @IsString()
   @IsMeaningfulText()
   @MinLength(1, { message: 'Location is required' })
