@@ -12,6 +12,7 @@ import { ConfigService } from '@nestjs/config';
 import { buildAiSettings } from '../../../../config/ai-settings';
 import { buildChatModel } from '../../../ai/ai.module';
 import { inferRole } from '../role-inference';
+import { OTHER_INDUSTRY, SUPPORTED_INDUSTRIES } from '../industries';
 import { ROLE_FIXTURES } from './role-fixtures';
 import { isCorrect } from './scoring';
 
@@ -25,6 +26,8 @@ async function main(): Promise<void> {
       jobDescription: fixture.jobDescription,
       requiredSkills: fixture.requiredSkills,
       chosenRole: null,
+      // No database here, so the evaluation offers only the supported industries and no existing sub-roles.
+      roleOptions: { industries: [...SUPPORTED_INDUSTRIES, OTHER_INDUSTRY] },
     });
     const ok = isCorrect(result.role, fixture.expected);
     if (ok) correct += 1;

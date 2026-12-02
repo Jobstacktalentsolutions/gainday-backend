@@ -1,3 +1,4 @@
+import { canonicalCategory } from '../generation/roles/category-routing';
 import {
   capabilityScoreHistory,
   slugifyDomain,
@@ -44,23 +45,68 @@ export function buildHistory(
   return { history, compositeScore, compositeDelta };
 }
 
-/** Groups rows by domain, averaging each domain's capability points down to a 0-100 score. */
+interface ScoreGroup {
+  name: string;
+  count: number;
+  pointsSum: number;
+}
+
+/** Splits a stored "Top > Sub-role" category into its top level and sub-role, both trimmed. */
+export function splitDomain(domain: string): { top: string; sub: string | null } {
+  const [top, ...rest] = canonicalCategory(domain).split('>');
+  return { top: top.trim(), sub: rest.join('>').trim() || null };
+}
+
+function addToGroup(
+  groups: Map<string, ScoreGroup>,
+  name: string,
+  points: number,
+) {
+  // Keyed case-insensitively so "Finance" and "finance" are one group; the first spelling is shown.
+  const key = name.toLowerCase();
+  const group = groups.get(key) ?? { name, count: 0, pointsSum: 0 };
+  group.count += 1;
+  group.pointsSum += points;
+  groups.set(key, group);
+}
+
+const scoreOf = ({ count, pointsSum }: ScoreGroup) =>
+  Math.round(pointsSum / count / 10);
+
+/**
+ * Groups rows by top-level domain (the industry/work type before ">"), averaging capability points
+ * down to a 0-100 score. Each domain lists its sub-roles, scored the same way.
+ */
 export function buildDomainBreakdown<T extends AggregatableRow>(
   rows: T[],
   points: number[],
 ): PassportDomain[] {
-  const byDomain = new Map<string, { count: number; pointsSum: number }>();
+  const topGroups = new Map<string, ScoreGroup>();
+  const subGroups = new Map<string, Map<string, ScoreGroup>>();
+
   rows.forEach((row, index) => {
-    const entry = byDomain.get(row.domain) ?? { count: 0, pointsSum: 0 };
-    entry.count += 1;
-    entry.pointsSum += points[index];
-    byDomain.set(row.domain, entry);
+    const { top, sub } = splitDomain(row.domain);
+    addToGroup(topGroups, top, points[index]);
+    if (sub) {
+      const key = top.toLowerCase();
+      const subs = subGroups.get(key) ?? new Map<string, ScoreGroup>();
+      addToGroup(subs, sub, points[index]);
+      subGroups.set(key, subs);
+    }
   });
-  return [...byDomain.entries()].map(([domain, { count, pointsSum }]) => ({
-    id: slugifyDomain(domain),
-    name: domain,
-    simulationCount: count,
-    score: Math.round(pointsSum / count / 10),
+
+  return [...topGroups.entries()].map(([key, group]) => ({
+    id: slugifyDomain(group.name),
+    name: group.name,
+    simulationCount: group.count,
+    score: scoreOf(group),
+    subRoles: [...(subGroups.get(key)?.values() ?? [])]
+      .map((sub) => ({
+        name: sub.name,
+        simulationCount: sub.count,
+        score: scoreOf(sub),
+      }))
+      .sort((a, b) => b.simulationCount - a.simulationCount),
   }));
 }
 

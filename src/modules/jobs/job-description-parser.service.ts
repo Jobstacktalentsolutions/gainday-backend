@@ -8,7 +8,14 @@ import {
   ParsedJobDescription,
 } from './schemas/parsed-job-description.schema';
 import { dropUnspecifiedFields } from './drop-unspecified-fields';
-import { inferRole } from '../generation/roles/role-inference';
+import {
+  roleFieldsSchema,
+  roleInferenceInstructions,
+} from '../generation/roles/role-inference';
+import { formatCategory } from '../generation/roles/category-routing';
+import { loadRoleOptions } from '../generation/roles/role-options';
+import { DRIZZLE } from '../../db/db.constants';
+import type { DrizzleDb } from '../../db/client';
 import {
   JOB_DESCRIPTION_MAX_LENGTH,
   JOB_DESCRIPTION_TARGET_LENGTH,
@@ -51,21 +58,26 @@ Rules:
 export class JobDescriptionParserService {
   constructor(
     @Inject(GENERATION_MODEL) private readonly generationModel: BaseChatModel,
+    @Inject(DRIZZLE) private readonly db: DrizzleDb,
   ) {}
 
   async parse(rawText: string): Promise<Partial<ParsedJobDescription>> {
     logger.log(`Parsing raw job description (${rawText.length} chars)`);
 
+    // One call: the form fields and the industry/sub-role come back together, so the role costs no
+    // extra round trip. The industry list is part of the schema and prompt for this call only.
+    const roleOptions = await loadRoleOptions(this.db);
     const model = withGeminiSafeStructuredOutput(
       this.generationModel,
-      parsedJobDescriptionSchema.omit({ role: true }),
+      parsedJobDescriptionSchema
+        .omit({ role: true })
+        .extend(roleFieldsSchema(roleOptions.industries).shape),
     );
-
-    const [parsed, inferred] = await Promise.all([
-      model.invoke([new SystemMessage(PARSE_PROMPT), new HumanMessage(rawText)]),
-      inferRole(this.generationModel, { jobDescription: rawText, requiredSkills: [], chosenRole: null }),
+    const { industry, subRole, ...parsed } = await model.invoke([
+      new SystemMessage(`${PARSE_PROMPT}\n\n${roleInferenceInstructions(roleOptions)}`),
+      new HumanMessage(rawText),
     ]);
-    const result = { ...parsed, role: inferred.role };
+    const result = { ...parsed, role: formatCategory(industry, subRole) };
 
     logger.log(
       `Parsed job description: title="${result.title ?? 'null'}", role=${result.role ?? 'null'}, businessProblem=${result.businessProblem ? 'present' : 'null'}`,

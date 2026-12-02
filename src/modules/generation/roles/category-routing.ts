@@ -1,3 +1,5 @@
+import { SUPPORTED_INDUSTRIES } from './industries';
+
 // Role values saved before the form used category labels. They still resolve to the same role. This is
 // a data migration, not a routing rule: it only renames values the product itself used to save.
 const LEGACY_ROLE_NAMES: Record<string, string> = {
@@ -6,10 +8,51 @@ const LEGACY_ROLE_NAMES: Record<string, string> = {
   CUSTOMER_SERVICE: 'Customer Service',
 };
 
-/** A role name as the product stores it: trimmed, with a legacy value renamed. Nothing is inferred here. */
+const collapseSpaces = (value: string) => value.replace(/\s+/g, ' ').trim();
+
+/**
+ * The industry a top-level name refers to: a legacy value, or the same name from the closed list in
+ * any casing. An unknown name keeps its (collapsed) spelling so existing data still loads until it
+ * is cleaned up.
+ */
+function canonicalIndustry(name: string): string {
+  const collapsed = collapseSpaces(name);
+  const legacy = LEGACY_ROLE_NAMES[collapsed.toUpperCase()];
+  if (legacy) return legacy;
+  const known = SUPPORTED_INDUSTRIES.find(
+    (industry) => industry.toLowerCase() === collapsed.toLowerCase(),
+  );
+  return known ?? collapsed;
+}
+
+/** A category as the product stores it: "Industry > Sub-role", spacing collapsed, industry matched to the closed list. Nothing is inferred here. */
 export function canonicalCategory(role: string): string {
-  const trimmed = role.trim();
-  return LEGACY_ROLE_NAMES[trimmed.toUpperCase()] ?? trimmed;
+  const [top, ...rest] = role.split('>');
+  const industry = canonicalIndustry(top);
+  const subRole = collapseSpaces(rest.join('>'));
+  return subRole ? `${industry} > ${subRole}` : industry;
+}
+
+/** Splits a category into its industry and sub-role; `subRole` is null when there is none. */
+export function splitCategory(category: string): {
+  industry: string;
+  subRole: string | null;
+} {
+  const [top, ...rest] = canonicalCategory(category).split('>');
+  return { industry: top.trim(), subRole: rest.join('>').trim() || null };
+}
+
+/** The stored category text for an industry and an optional sub-role. */
+export function formatCategory(industry: string, subRole?: string | null): string {
+  return canonicalCategory(subRole ? `${industry} > ${subRole}` : industry);
+}
+
+/**
+ * Whether the classifier must still pick the sub-role. An employer role that already names a
+ * sub-role is used as saved, so the classifier call is skipped.
+ */
+export function needsRoleInference(declaredRole: string | undefined): boolean {
+  return !declaredRole || splitCategory(declaredRole).subRole === null;
 }
 
 /**

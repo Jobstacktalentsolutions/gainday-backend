@@ -7,8 +7,14 @@ import {
 } from '../state/generation-state';
 import { intentProblemExtractionSchema } from '../schemas/extraction.schema';
 import { withGeminiSafeStructuredOutput } from '../../ai/gemini-structured-output.util';
-import { resolveCategory } from '../roles/category-routing';
+import {
+  canonicalCategory,
+  needsRoleInference,
+  resolveCategory,
+  splitCategory,
+} from '../roles/category-routing';
 import { inferRole } from '../roles/role-inference';
+import { loadRoleOptions } from '../roles/role-options';
 import { buildIntentProblemPrompt } from '../prompts/extraction.prompt';
 
 const logger = new Logger('GenerationPipeline:extraction');
@@ -17,15 +23,28 @@ export function extractionNode(ctx: GenerationContext) {
   return async (state: GenerationState): Promise<GenerationStateUpdate> => {
     logger.log(`Starting extraction for job ${state.jobId}`);
 
-    // The role is inferred from the posting by the shared classifier (see role-inference.ts). The
-    // employer's chosen top level is kept by resolveCategory; the inferred sub-role refines it.
-    const inferred = await inferRole(ctx.generationModel, {
-      jobDescription: state.jobDescription,
-      requiredSkills: state.requiredSkills,
-      chosenRole: state.declaredRole ?? null,
-    });
-    const category = resolveCategory(state.declaredRole, inferred.role);
-    logger.log(`Category extracted: "${category}" — ${inferred.rationale}`);
+    // An employer role that already names a sub-role is used as saved. Otherwise the shared classifier
+    // (see role-inference.ts) picks the sub-role, and resolveCategory keeps the employer's industry.
+    const declared = state.declaredRole;
+    let category: string;
+    if (declared && !needsRoleInference(declared)) {
+      category = canonicalCategory(declared);
+      logger.log(`Category from employer role: "${category}"`);
+    } else {
+      // An industry the employer chose fixes the classifier to that one industry, so it only picks the
+      // sub-role. Without one, it picks from the full industry list.
+      const declaredIndustry = declared ? splitCategory(declared).industry : null;
+      const inferred = await inferRole(ctx.generationModel, {
+        jobDescription: state.jobDescription,
+        requiredSkills: state.requiredSkills,
+        chosenRole: declared ?? null,
+        roleOptions: declaredIndustry
+          ? { industries: [declaredIndustry] }
+          : await loadRoleOptions(ctx.db),
+      });
+      category = resolveCategory(declared, inferred.role);
+      logger.log(`Category inferred: "${category}" — ${inferred.rationale}`);
+    }
 
     const roleModule = ctx.roleRegistry.resolve(category);
     logger.log(

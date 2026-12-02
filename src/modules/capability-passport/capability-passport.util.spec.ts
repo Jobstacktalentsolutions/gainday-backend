@@ -87,12 +87,42 @@ describe('buildDomainBreakdown', () => {
       name: 'Custody & Settlement',
       simulationCount: 2,
       score: 70, // avg(800,600)/10
+      subRoles: [],
     });
     expect(risk).toEqual({
       id: 'risk-management',
       name: 'Risk Management',
       simulationCount: 1,
       score: 90,
+      subRoles: [],
+    });
+  });
+
+  it('groups sub-roles under their top-level domain, ignoring spacing and case in the top level', () => {
+    const rows = [
+      { domain: 'Sales > Account Executive', categoryScores: categoryScores(80, 80, 80, 50) },
+      { domain: 'Sales  >  SDR', categoryScores: categoryScores(60, 60, 60, 50) },
+      { domain: 'Sales > Account Executive', categoryScores: categoryScores(70, 70, 70, 50) },
+      { domain: 'sales ', categoryScores: categoryScores(50, 50, 50, 50) },
+      { domain: 'Finance ', categoryScores: categoryScores(90, 90, 90, 50) },
+    ];
+    // Points: 800, 600, 700, 500, 900
+    const domains = buildDomainBreakdown(rows, [800, 600, 700, 500, 900]);
+
+    expect(domains.map((d) => d.name)).toEqual(['Sales', 'Finance']);
+    const sales = domains[0];
+    expect(sales.simulationCount).toBe(4);
+    expect(sales.score).toBe(65); // avg(800,600,700,500)/10
+    expect(sales.subRoles).toEqual([
+      { name: 'Account Executive', simulationCount: 2, score: 75 },
+      { name: 'SDR', simulationCount: 1, score: 60 },
+    ]);
+    expect(domains[1]).toEqual({
+      id: 'finance',
+      name: 'Finance',
+      simulationCount: 1,
+      score: 90,
+      subRoles: [],
     });
   });
 });
@@ -127,8 +157,8 @@ describe('findWeakestCategory / findWeakestDomain', () => {
   it('picks the lowest-scoring domain, or "Unspecified" with none', () => {
     expect(
       findWeakestDomain([
-        { id: 'a', name: 'A', simulationCount: 1, score: 80 },
-        { id: 'b', name: 'B', simulationCount: 1, score: 55 },
+        { id: 'a', name: 'A', simulationCount: 1, score: 80, subRoles: [] },
+        { id: 'b', name: 'B', simulationCount: 1, score: 55, subRoles: [] },
       ]),
     ).toBe('B');
     expect(findWeakestDomain([])).toBe('Unspecified');

@@ -24,6 +24,8 @@ import {
 import { NotificationsService } from '../notifications/notifications.service';
 import { JobBoardCacheService } from './job-board/job-board-cache.service';
 import { countPendingTaskReviews } from '../generation/generation-review.util';
+import { canonicalCategory } from '../generation/roles/category-routing';
+import { loadRoleOptions } from '../generation/roles/role-options';
 import { CreateJobDto } from './dto/create-job.dto';
 import { SaveDraftJobDto } from './dto/save-draft-job.dto';
 import { FindEmployerJobsDto } from './dto/find-employer-jobs.dto';
@@ -42,10 +44,16 @@ export class JobsService {
     private readonly notificationsService: NotificationsService,
   ) {}
 
+  /** The industries and existing sub-roles the employer form offers. */
+  getRoleOptions() {
+    return loadRoleOptions(this.db);
+  }
+
   private toJobValues(dto: JobDetailsInput): Partial<NewJob> {
     const values: Partial<NewJob> = {
       title: dto.title,
-      role: dto.role,
+      // Drafts can omit the role, so only a provided role is canonicalised.
+      role: dto.role === undefined ? undefined : canonicalCategory(dto.role),
       seniority: dto.seniority,
       skillCategory: dto.skillCategory,
       location: dto.location,

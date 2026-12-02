@@ -63,6 +63,14 @@ export class JobsController {
     return this.jobBoardService.filterOptions();
   }
 
+  // Declared before ':id' so the static path is not read as a job id.
+  @Get('role-options')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.EMPLOYER)
+  async getRoleOptions() {
+    return this.jobsService.getRoleOptions();
+  }
+
   @Get('mine')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.EMPLOYER)

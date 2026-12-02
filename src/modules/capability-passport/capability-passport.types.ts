@@ -9,11 +9,19 @@ export type CategoryKey =
 
 export type CategoryKeyScores = Record<CategoryKey, number>;
 
+export interface PassportSubRole {
+  name: string;
+  simulationCount: number;
+  score: number;
+}
+
+/** A top-level domain (industry/work type, e.g. "Sales") with its sub-roles as detail. */
 export interface PassportDomain {
   id: string;
   name: string;
   simulationCount: number;
   score: number;
+  subRoles: PassportSubRole[];
 }
 
 export interface CapabilityPassportSummary {
