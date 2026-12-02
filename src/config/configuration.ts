@@ -1,10 +1,6 @@
 import { URL } from 'url';
-import {
-  aiConfig,
-  AiProvider,
-  generationConfig,
-  gradingConfig,
-} from './ai.config';
+import { generationConfig, gradingConfig } from './ai.config';
+import { buildAiSettings } from './ai-settings';
 
 export default () => {
   const redisUrl = process.env.REDIS_URL || 'redis://localhost:6379';
@@ -122,28 +118,7 @@ export default () => {
       clientId: process.env.GOOGLE_CLIENT_ID,
     },
     frontendUrl: process.env.FRONTEND_URL || 'http://localhost:5000',
-    ai: {
-      ...aiConfig,
-      provider: (process.env.AI_PROVIDER || aiConfig.provider) as AiProvider,
-      gemini: {
-        ...aiConfig.gemini,
-        apiKey: process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '',
-      },
-      groq: {
-        ...aiConfig.groq,
-        apiKey: process.env.GROQ_API_KEY || '',
-      },
-      fireworks: {
-        ...aiConfig.fireworks,
-        apiKey: process.env.FIREWORKS_API_KEY || '',
-      },
-      openrouter: {
-        ...aiConfig.openrouter,
-        apiKey: process.env.OPENROUTER_API_KEY || '',
-        siteUrl: process.env.APP_URL || 'http://localhost:3000',
-        siteName: process.env.OPENROUTER_SITE_NAME || 'Gainday',
-      },
-    },
+    ai: buildAiSettings(),
     generation: generationConfig,
     grading: gradingConfig,
   };

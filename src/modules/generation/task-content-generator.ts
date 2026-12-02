@@ -34,7 +34,6 @@ import {
 } from './utils/objective-instruction.util';
 import { taskSpecSchema } from './schemas/task-spec.schema';
 import { withGeminiSafeStructuredOutput } from '../ai/gemini-structured-output.util';
-import { CustomerServiceTaskType } from './roles/customer-service/customer-service.role-module';
 import { requireTaskText } from './utils/task-text.util';
 import {
   shuffleObjectiveOrder,
@@ -396,8 +395,7 @@ async function generateFlexibleTaskContent(
         objectiveComponent,
       ) ?? undefined,
     openEndedComponent:
-      (draft.openEndedComponent as Record<string, unknown> | null) ??
-      undefined,
+      (draft.openEndedComponent as Record<string, unknown> | null) ?? undefined,
     businessProblemDerived:
       problem === null ? false : draft.businessProblemDerived,
     interfaceType,
@@ -502,13 +500,8 @@ async function generateSpecTaskContent(
     title: result.title,
     expectedDurationMinutes: result.expectedDurationMinutes,
     scenarioDescription:
-      patternTypeDef.key === CustomerServiceTaskType.TICKET_TRIAGE
-        ? 'Review the support queue and apply the triage guideline to decide what to do first and how to handle the remaining tickets.'
-        : result.scenarioDescription,
-    questionPrompt:
-      patternTypeDef.key === CustomerServiceTaskType.TICKET_TRIAGE
-        ? 'Use the triage guideline to select an action for every ticket. Explain why you chose the first ticket and how you will handle the others.'
-        : result.questionPrompt,
+      derived.scenarioDescription ?? result.scenarioDescription,
+    questionPrompt: derived.questionPrompt ?? result.questionPrompt,
     objectiveComponent: derived.objectiveComponent
       ? (shuffleObjectiveOrder(
           patternTypeDef.objectiveComponentType,

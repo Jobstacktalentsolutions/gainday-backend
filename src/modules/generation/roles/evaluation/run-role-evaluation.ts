@@ -9,21 +9,14 @@ import * as dotenv from 'dotenv';
 dotenv.config();
 
 import { ConfigService } from '@nestjs/config';
-import { aiConfig } from '../../../../config/ai.config';
+import { buildAiSettings } from '../../../../config/ai-settings';
 import { buildChatModel } from '../../../ai/ai.module';
 import { inferRole } from '../role-inference';
 import { ROLE_FIXTURES } from './role-fixtures';
 import { isCorrect } from './scoring';
 
 async function main(): Promise<void> {
-  const config = new ConfigService({
-    ai: {
-      ...aiConfig,
-      gemini: { ...aiConfig.gemini, apiKey: process.env.GEMINI_API_KEY },
-      groq: { ...aiConfig.groq, apiKey: process.env.GROQ_API_KEY },
-      fireworks: { ...aiConfig.fireworks, apiKey: process.env.FIREWORKS_API_KEY },
-    },
-  });
+  const config = new ConfigService({ ai: buildAiSettings() });
   const model = buildChatModel(config, 'generationModel', 'ai.generationTemperature');
 
   let correct = 0;

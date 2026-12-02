@@ -43,7 +43,7 @@ function quotedTips(
   sentences: string[],
   task: QuestionBankTaskContent,
 ): string[] {
-  const normalise = (text: string) => text.replace(/s+/g, ' ').trim();
+  const normalise = (text: string) => text.replace(/\s+/g, ' ').trim();
   const visible = normalise(
     `${candidateReadingText(task)} ${String(task.interfacePayload.placeholder ?? '')}`,
   );

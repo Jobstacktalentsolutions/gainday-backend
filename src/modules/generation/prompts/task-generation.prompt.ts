@@ -1,4 +1,7 @@
-import { answerControls, presentationCapability } from '../roles/presentation-capabilities';
+import {
+  answerControls,
+  presentationCapability,
+} from '../roles/presentation-capabilities';
 import { InterfaceType } from '../roles/interface-type';
 import {
   INTERACTION,
@@ -13,7 +16,10 @@ import {
   writtenResponseLimit,
 } from '../utils/task-budget.util';
 import { objectiveInstruction } from '../utils/objective-instruction.util';
-import { getSeniorityDataGuidance, getSeniorityGuidance } from './seniority.prompt';
+import {
+  getSeniorityDataGuidance,
+  getSeniorityGuidance,
+} from './seniority.prompt';
 
 /** What the evidence is for. The answer (a ranking, choice or recommendation) is the candidate's to produce. */
 const EVIDENCE_RULE =
@@ -65,7 +71,11 @@ function wordLimitRule(
   timeBudgetMinutes: number,
   readingTotal: number,
 ): string {
-  const min = writtenResponseLimit(timeBudgetMinutes, readingTotal, seniority).max;
+  const min = writtenResponseLimit(
+    timeBudgetMinutes,
+    readingTotal,
+    seniority,
+  ).max;
   const max = writtenResponseLimit(timeBudgetMinutes, 0, seniority).max;
   return `For a written answer, set wordLimit.max between ${min} and ${max}, and wordLimit.min about 40% of max.`;
 }
@@ -185,7 +195,14 @@ export interface GenerateTaskPromptInput {
 export function buildGenerateTaskSystemPrompt(
   input: GenerateTaskPromptInput,
 ): string {
-  const { pattern, interfaceType, seniority, timeBudgetMinutes, guidance, revisionNotes } = input;
+  const {
+    pattern,
+    interfaceType,
+    seniority,
+    timeBudgetMinutes,
+    guidance,
+    revisionNotes,
+  } = input;
   const presentation = presentationCapability(interfaceType);
   const guidanceClause = guidance
     ? `\n\nThe employer has requested the following specific direction for this task — ` +
@@ -207,7 +224,8 @@ export function buildGenerateTaskSystemPrompt(
 export function buildFlexibleDraftSystemPrompt(
   input: Omit<GenerateTaskPromptInput, 'interfaceType'>,
 ): string {
-  const { pattern, seniority, timeBudgetMinutes, guidance, revisionNotes } = input;
+  const { pattern, seniority, timeBudgetMinutes, guidance, revisionNotes } =
+    input;
   return `${buildTaskGenerationPromptBase(seniority)}\n\n${timingFor(pattern, seniority, timeBudgetMinutes)}\nDescribe the work and its evidence before selecting a presentation. Put supporting artifacts and data in referenceMaterial, and describe the required answer format and reference needs in presentationNeeds. Do not mention controls that have not been selected.${structuredAnswerRule(pattern.objectiveComponentType, 'questionPrompt and presentationNeeds')}${employerDirection(guidance)}${revisionClause(revisionNotes)}`;
 }
 
@@ -236,7 +254,11 @@ export function buildFlexiblePayloadPrompt(input: {
   const { pattern, interfaceType, seniority, revisionNotes } = input;
   const timeBudgetMinutes = input.timeBudgetMinutes ?? slotBudgetMinutes();
   const capability = presentationCapability(interfaceType);
-  const budget = readingBudget(timeBudgetMinutes, seniority, hasReferenceMaterial([interfaceType]));
+  const budget = readingBudget(
+    timeBudgetMinutes,
+    seniority,
+    hasReferenceMaterial([interfaceType]),
+  );
   const size = `Size: the candidate reads at most ${budget.total} words in all, and this payload's reference tabs, tables and options at most ${budget.reference}. ${wordLimitRule(seniority, timeBudgetMinutes, budget.total)}`;
   return `Fill the payload for the chosen interface "${interfaceType}". ${answerControls(interfaceType, pattern.objectiveComponentType)}${capability.guidance ? ` ${capability.guidance}` : ''}${NEWLINE}${CONTROL_FIT_RULE} ${EVIDENCE_RULE}${NEWLINE}${size} Use a null wordLimit only for an objective-only task. Preserve all facts, evidence, and task requirements.${structuredAnswerRule(pattern.objectiveComponentType)} Put reference material in the payload when it supports it, otherwise add it to the scenario. Set scenarioDescription and questionPrompt to null to keep the draft's, and rewrite one only when the chosen controls or the reference material require it. Do not ask for unavailable controls.${revisionClause(revisionNotes)}`;
 }
@@ -253,9 +275,20 @@ export interface SpecTaskPromptInput {
 
 /** System prompt for spec-backed tasks: the model writes the text and raw inputs, the template derives the rest. */
 export function buildSpecTaskSystemPrompt(input: SpecTaskPromptInput): string {
-  const { pattern, seniority, timeBudgetMinutes, guidance, revisionNotes, isEdit } = input;
+  const {
+    pattern,
+    seniority,
+    timeBudgetMinutes,
+    guidance,
+    revisionNotes,
+    isEdit,
+  } = input;
   const basePrompt = isEdit
-    ? [SPEC_TASK_MODIFICATION_PROMPT_BASE, '', getSeniorityGuidance(seniority)].join('\n')
+    ? [
+        SPEC_TASK_MODIFICATION_PROMPT_BASE,
+        '',
+        getSeniorityGuidance(seniority),
+      ].join('\n')
     : buildSpecTaskPromptBase(seniority);
   const guidanceClause = guidance
     ? `\n\nThe employer's direction for this task: ${guidance}`
@@ -275,8 +308,11 @@ export interface ModifyTaskPromptInput {
 export function buildModifyTaskSystemPrompt(
   input: ModifyTaskPromptInput,
 ): string {
-  const { interfaceType, objectiveType, referenceInterfaceTypes, seniority } = input;
+  const { interfaceType, objectiveType, referenceInterfaceTypes, seniority } =
+    input;
   const presentation = presentationCapability(interfaceType);
-  return `${TASK_MODIFICATION_PROMPT_BASE}\n\n${TIMING_AND_LIMITS_RULE(seniority, undefined, hasReferenceMaterial(referenceInterfaceTypes))}\n\nAvailable controls: ${answerControls(interfaceType, objectiveType)} ${CONTROL_FIT_RULE}${structuredAnswerRule(objectiveType)}\n\nThis task's interfaceType is "${interfaceType}" — the interfacePayload you return must still match that render mode.` +
-    (presentation.guidance ? ` ${presentation.guidance}` : '');
+  return (
+    `${TASK_MODIFICATION_PROMPT_BASE}\n\n${TIMING_AND_LIMITS_RULE(seniority, undefined, hasReferenceMaterial(referenceInterfaceTypes))}\n\nAvailable controls: ${answerControls(interfaceType, objectiveType)} ${CONTROL_FIT_RULE}${structuredAnswerRule(objectiveType)}\n\nThis task's interfaceType is "${interfaceType}" — the interfacePayload you return must still match that render mode.` +
+    (presentation.guidance ? ` ${presentation.guidance}` : '')
+  );
 }

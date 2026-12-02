@@ -64,7 +64,10 @@ export class JobsService {
         const deadline = new Date(dto.applicationDeadline);
         const today = new Date();
         today.setHours(0, 0, 0, 0);
-        if (isNaN(deadline.getTime()) || deadline.getTime() <= today.getTime()) {
+        if (
+          isNaN(deadline.getTime()) ||
+          deadline.getTime() <= today.getTime()
+        ) {
           throw new BadRequestException(
             'Deadline must be greater than current day',
           );
@@ -138,15 +141,26 @@ export class JobsService {
   async publishJob(jobId: string): Promise<Job> {
     const existing = await this.db.query.jobs.findFirst({
       where: eq(jobs.id, jobId),
-      with: { employer: { with: { user: true } } },
+      with: { employer: { with: { user: true } }, simulation: true },
     });
     if (!existing) {
       throw new NotFoundException('Job not found');
     }
 
+    // Employers may remove tasks, so only a job with nothing to attempt is blocked.
+    if (!existing.simulation?.tasks.length) {
+      throw new ConflictException(
+        'Generate a simulation before publishing this job.',
+      );
+    }
+
     const [job] = await this.db
       .update(jobs)
-      .set({ status: 'ACTIVE', activatedAt: new Date(), updatedAt: new Date() })
+      .set({
+        status: JobStatus.ACTIVE,
+        activatedAt: new Date(),
+        updatedAt: new Date(),
+      })
       .where(eq(jobs.id, jobId))
       .returning();
     if (!job) {
@@ -166,7 +180,10 @@ export class JobsService {
     try {
       await this.notificationsService.sendJobLiveEmail(employerEmail, job);
     } catch (error) {
-      this.logger.error(`Failed to send job live email for job ${job.id}`, error);
+      this.logger.error(
+        `Failed to send job live email for job ${job.id}`,
+        error,
+      );
     }
   }
 
@@ -240,7 +257,9 @@ export class JobsService {
     const conditions = [eq(jobs.employerId, employerId)];
 
     if (dto?.search && dto.search.trim()) {
-      conditions.push(fuzzySearch(dto.search, [jobs.title, jobs.role, jobs.location]));
+      conditions.push(
+        fuzzySearch(dto.search, [jobs.title, jobs.role, jobs.location]),
+      );
     }
 
     if (dto?.status && dto.status !== 'all') {
@@ -272,7 +291,10 @@ export class JobsService {
         submissionsCount: sql<number>`count(distinct ${submissions.id})::int`,
       })
       .from(jobs)
-      .leftJoin(submissions, and(eq(submissions.jobId, jobs.id), employerVisibleSubmission()))
+      .leftJoin(
+        submissions,
+        and(eq(submissions.jobId, jobs.id), employerVisibleSubmission()),
+      )
       .where(whereClause)
       .groupBy(jobs.id)
       .orderBy(desc(jobs.updatedAt))

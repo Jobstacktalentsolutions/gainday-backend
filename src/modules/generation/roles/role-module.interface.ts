@@ -35,6 +35,9 @@ export type OpenEndedComponentType =
 
 /** The render and answer-key data a spec-backed task derives from its raw inputs. */
 export interface MaterializedTaskData {
+  /** Candidate text a template owns. When set, it replaces what the model wrote. */
+  scenarioDescription?: string;
+  questionPrompt?: string;
   interfacePayload: Record<string, unknown>;
   objectiveComponent?: Record<string, unknown>;
   rubric?: TaskRubric;

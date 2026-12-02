@@ -9,6 +9,7 @@ export const REQUIREMENT_VS_TIP_RULE = `Candidate-facing text should state the d
 export function buildCritiqueCheckPrompt(seniority?: string | null): string {
   return [
     'You are checking a generated job-simulation task.',
+    'First verify the task is answerable from candidate-visible material. If the question asks to review or edit code, a diff, table or document, that artefact must be supplied in full enough to do the requested work. Report missing or incomplete material in presentationProblems, and judge relevance by topic alone.',
     '1. Relevance: the task fits the Category, Intent and seniority. Flag only clear mismatches.',
     'In presentationProblems, report a questionPrompt that asks the candidate to type or enter the items of the answer control, and clearly repeated evidence between the scenario and the reference material. The items may also be named in the reference table or tabs; that is expected.',
     'answerControls lists every control the platform shows the candidate for this task. Each item is available even when the interface name or the payload does not show it. A task normally pairs its structured answer control with the written field, so a question that asks for both uses two listed controls. Report an unusable answer control only when no listed control can capture what the question asks for. Each structured answer control in answerControls is asked for in questionPrompt, either by the platform\'s first sentence or by the question itself; report a structured control the question never asks for.',

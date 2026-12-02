@@ -16,7 +16,7 @@ import * as path from 'path';
 import { z } from 'zod';
 import { HumanMessage, SystemMessage } from '@langchain/core/messages';
 import { ConfigService } from '@nestjs/config';
-import { aiConfig } from '../../../config/ai.config';
+import { buildAiSettings } from '../../../config/ai-settings';
 import {
   SENIORITY,
   SENIORITY_VALUES,
@@ -250,17 +250,7 @@ async function main(): Promise<void> {
     return level;
   });
 
-  const config = new ConfigService({
-    ai: {
-      ...aiConfig,
-      gemini: { ...aiConfig.gemini, apiKey: process.env.GEMINI_API_KEY },
-      groq: { ...aiConfig.groq, apiKey: process.env.GROQ_API_KEY },
-      fireworks: {
-        ...aiConfig.fireworks,
-        apiKey: process.env.FIREWORKS_API_KEY,
-      },
-    },
-  });
+  const config = new ConfigService({ ai: buildAiSettings() });
   const generationModel = buildChatModel(
     config,
     'generationModel',

@@ -65,6 +65,10 @@ export const ticketTriageSpec = defineTaskSpec(dataSchema, (data) => {
   ].join('\n\n');
 
   return {
+    scenarioDescription:
+      'Review the support queue and apply the triage guideline to decide what to do first and how to handle the remaining tickets.',
+    questionPrompt:
+      'Use the triage guideline to select an action for every ticket. Explain why you chose the first ticket and how you will handle the others.',
     interfacePayload: caseFilePayload(
       [
         {

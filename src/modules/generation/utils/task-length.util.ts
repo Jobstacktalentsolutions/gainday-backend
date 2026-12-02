@@ -81,7 +81,7 @@ function rankingItemProblems(
   );
   if (items.length > 0 && missing.length * 2 >= items.length) {
     problems.push(
-      `Ranking items must be the items the scenario names, but ${missing.map((item) => `"${item.label}"`).join(', ')} ${missing.length === 1 ? 'does' : 'do'} not appear in the scenario or reference material. Use the real names the scenario gives.`,
+      `Ranking items must be the items the scenario names, but ${missing.map((item) => `"${item.label}"`).join(', ')} ${missing.length === 1 ? 'does' : 'do'} not appear in the scenario or reference material. Give each item a short name and use that name verbatim in both its label and the scenario or reference material. Keep its comparison facts.`,
     );
   }
   return problems;

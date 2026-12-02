@@ -33,6 +33,10 @@ const dataSchema = z.object({
     ),
 });
 
+/** Code-owned, so the question always asks for the two selections the control and key expect. */
+export const DIAGNOSTIC_QUESTION_PROMPT =
+  'Select the two questions that best narrow down the cause, then write a message asking the customer for those details.';
+
 // Diagnostic questioning (customer service doc Section 2.4). A question is useful when its answer
 // differs across causes; the key is the one pair of questions that separates all three causes. Code
 // derives it, and the task is rejected unless exactly one such pair exists, so the key is unique.
@@ -71,6 +75,7 @@ export const diagnosticQuestionsSpec = defineTaskSpec(dataSchema, (data) => {
   const [first, second] = separatingPairs[0];
 
   return {
+    questionPrompt: DIAGNOSTIC_QUESTION_PROMPT,
     interfacePayload: caseFilePayload(
       [
         {

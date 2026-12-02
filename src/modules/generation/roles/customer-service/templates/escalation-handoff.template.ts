@@ -46,7 +46,7 @@ export const escalationHandoffSpec = defineTaskSpec(dataSchema, (data) => {
         },
         { label: 'Thread', content: thread },
         {
-          label: 'Handoff brief',
+          label: 'Case facts',
           content: factTable([
             ['Receiving team', data.receivingTeam],
             ['Deadline', formatDate(data.deadline)],
